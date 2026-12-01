@@ -23,8 +23,9 @@ import java.util.UUID;
 @UtilityClass
 public class TestHelperUtils {
 
+    public static final String CREDIT_JSON = "data/credit.json";
+
     private static final String INSTANCES_FILE_PARAM = "instancesFile";
-    private static final String CREDIT_JSON = "data/credit.json";
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final String RELATION_NAME = "relationName";

@@ -29,4 +29,9 @@ public class UploadObject {
      * Content type
      */
     private String contentType;
+
+    /**
+     * Object size bytes
+     */
+    private Long size;
 }

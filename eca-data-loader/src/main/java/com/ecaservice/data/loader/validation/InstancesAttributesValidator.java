@@ -4,7 +4,6 @@ import com.ecaservice.data.loader.config.AppProperties;
 import com.ecaservice.data.loader.exception.InvalidTrainDataFormatException;
 import eca.data.file.model.AttributeModel;
 import eca.data.file.model.AttributeType;
-import eca.data.file.model.InstancesModel;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.annotation.Order;
@@ -30,9 +29,9 @@ public class InstancesAttributesValidator implements InstancesValidator {
     private final AppProperties appProperties;
 
     @Override
-    public void validate(InstancesModel instancesModel) {
-        IntStream.range(0, instancesModel.getAttributes().size()).forEach(
-                i -> validateAttribute(instancesModel.getAttributes().get(i), i));
+    public void validate(InstancesValidationContext validationContext) {
+        IntStream.range(0, validationContext.getAttributes().size()).forEach(
+                i -> validateAttribute(validationContext.getAttributes().get(i), i));
     }
 
     private void validateAttribute(AttributeModel attributeModel, int index) {

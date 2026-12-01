@@ -7,12 +7,13 @@ import com.ecaservice.data.loader.dto.UploadInstancesResponseDto;
 import com.ecaservice.data.loader.entity.InstancesEntity;
 import com.ecaservice.data.loader.mapping.InstancesMapper;
 import com.ecaservice.data.loader.repository.InstancesRepository;
-import com.ecaservice.data.loader.validation.InstancesValidationService;
+import com.ecaservice.data.loader.validation.InstancesValidationContext;
+import com.ecaservice.data.loader.validation.StreamingInstancesValidator;
 import com.ecaservice.s3.client.minio.exception.ObjectStorageException;
 import com.ecaservice.s3.client.minio.model.UploadObject;
 import com.ecaservice.s3.client.minio.service.MinioStorageService;
-import eca.data.file.model.InstancesModel;
 import io.micrometer.tracing.annotation.NewSpan;
+import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
@@ -21,10 +22,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
+import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+import static com.ecaservice.common.web.util.FileUtils.openInputStream;
 
 /**
  * Instances upload service.
@@ -40,9 +44,7 @@ public class UploadInstancesService {
     private static final String JSON_EXTENSION = "json";
 
     private final MinioStorageService minioStorageService;
-    private final InstancesReader instancesReader;
-    private final InstancesDeserializer instancesDeserializer;
-    private final InstancesValidationService instancesValidationService;
+    private final StreamingInstancesValidator streamingInstancesValidator;
     private final InstancesMapper instancesMapper;
     private final InstancesRepository instancesRepository;
 
@@ -60,22 +62,20 @@ public class UploadInstancesService {
                     instancesFile.getOriginalFilename()));
         }
         try {
-            byte[] jsonData = instancesReader.readData(instancesFile);
-            String md5Hash = DigestUtils.md5DigestAsHex(jsonData);
+            String md5Hash = md5Hash(instancesFile);
             var instancesEntity = instancesRepository.findByMd5Hash(md5Hash);
             if (instancesEntity != null) {
                 log.info(
                         "Instances file [{}] with md5 hash [{}] is already uploaded. Instances uuid [{}]",
                         instancesFile.getOriginalFilename(), md5Hash, instancesEntity.getUuid());
             } else {
-                InstancesModel instancesModel = instancesDeserializer.deserialize(jsonData);
-                instancesValidationService.validate(instancesModel);
+                InstancesValidationContext instancesValidationContext = validate(instancesFile);
                 String uuid = UUID.randomUUID().toString();
                 String objectPath = String.format(INSTANCES_OBJECT_PATH_FORMAT, uuid);
                 log.info("Starting to upload instances file [{}] with uuid [{}], md5 hash [{}] object path [{}]",
                         instancesFile.getOriginalFilename(), uuid, md5Hash, objectPath);
-                uploadInstancesToS3(objectPath, jsonData);
-                instancesEntity = createAndSaveInstancesEntity(uuid, objectPath, md5Hash, instancesModel);
+                uploadInstancesToS3(objectPath, instancesFile);
+                instancesEntity = createAndSaveInstancesEntity(uuid, objectPath, md5Hash, instancesValidationContext);
                 log.info("Instances file [{}] has been uploaded with uuid [{}], md5 hash [{}] object path [{}]",
                         instancesFile.getOriginalFilename(), uuid, md5Hash, objectPath);
             }
@@ -91,37 +91,50 @@ public class UploadInstancesService {
         }
     }
 
+    private InstancesValidationContext validate(MultipartFile instancesFile) throws IOException {
+        @Cleanup InputStream inputStream = new BufferedInputStream(instancesFile.getInputStream());
+        return streamingInstancesValidator.parseAndValidate(inputStream);
+    }
+
+    private String md5Hash(MultipartFile instancesFile) throws IOException {
+        @Cleanup InputStream inputStream = instancesFile.getInputStream();
+        return DigestUtils.md5DigestAsHex(inputStream);
+    }
+
     private InstancesEntity createAndSaveInstancesEntity(String uuid,
                                                          String objectPath,
                                                          String md5Hash,
-                                                         InstancesModel instancesModel) {
+                                                         InstancesValidationContext instancesValidationContext) {
         var instancesEntity = new InstancesEntity();
-        instancesEntity.setRelationName(instancesModel.getRelationName());
-        instancesEntity.setNumInstances(instancesModel.getInstances().size());
-        instancesEntity.setNumAttributes(instancesModel.getAttributes().size());
-        var classAttribute = instancesModel.getAttributes()
+        instancesEntity.setRelationName(instancesValidationContext.getRelationName());
+        instancesEntity.setNumInstances(instancesValidationContext.getNumInstances());
+        instancesEntity.setNumAttributes(instancesValidationContext.getAttributes().size());
+        var classAttribute = instancesValidationContext.getAttributes()
                 .stream()
-                .filter(attributeModel -> attributeModel.getName().equals(instancesModel.getClassName()))
+                .filter(attributeModel -> attributeModel.getName()
+                        .equals(instancesValidationContext.getClassName()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
                         String.format("Class attribute [%s] not found in instances [%s] attributes set",
-                                instancesModel.getClassName(), instancesModel.getRelationName())));
+                                instancesValidationContext.getClassName(),
+                                instancesValidationContext.getRelationName())));
         instancesEntity.setNumClasses(classAttribute.getValues().size());
-        instancesEntity.setClassName(instancesModel.getClassName());
+        instancesEntity.setClassName(instancesValidationContext.getClassName());
         instancesEntity.setUuid(uuid);
         instancesEntity.setObjectPath(objectPath);
         instancesEntity.setMd5Hash(md5Hash);
-        instancesEntity.setAttributes(instancesMapper.map(instancesModel.getAttributes()));
+        instancesEntity.setAttributes(instancesMapper.map(instancesValidationContext.getAttributes()));
         instancesEntity.setCreated(LocalDateTime.now());
         return instancesRepository.save(instancesEntity);
     }
 
-    private void uploadInstancesToS3(String objectPath, byte[] instances) {
+    private void uploadInstancesToS3(String objectPath, MultipartFile instancesFile) {
         minioStorageService.uploadObject(
                 UploadObject.builder()
                         .objectPath(objectPath)
-                        .inputStream(() -> new ByteArrayInputStream(instances))
+                        .inputStream(() -> openInputStream(instancesFile))
                         .contentType(MediaType.APPLICATION_OCTET_STREAM_VALUE)
+                        .size(instancesFile.getSize())
                         .build()
         );
     }

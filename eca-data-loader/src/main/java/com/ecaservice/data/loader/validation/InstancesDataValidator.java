@@ -4,14 +4,11 @@ import com.ecaservice.data.loader.exception.InvalidTrainDataFormatException;
 import com.google.common.math.DoubleMath;
 import eca.data.file.model.AttributeModel;
 import eca.data.file.model.AttributeType;
-import eca.data.file.model.InstancesModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.IntStream;
+import java.io.IOException;
 
 import static com.ecaservice.data.loader.validation.InstancesValidatorOrders.DATA_VALIDATOR_ORDER;
 
@@ -26,23 +23,27 @@ import static com.ecaservice.data.loader.validation.InstancesValidatorOrders.DAT
 public class InstancesDataValidator implements InstancesValidator {
 
     @Override
-    public void validate(InstancesModel instancesModel) {
-        int numAttributes = instancesModel.getAttributes().size();
-        IntStream.range(0, instancesModel.getInstances().size()).forEach(rowIdx -> {
-            var instanceModel = instancesModel.getInstances().get(rowIdx);
-            int actualValuesSize = Optional.ofNullable(instanceModel.getValues()).map(List::size).orElse(0);
-            if (actualValuesSize != numAttributes) {
-                String errorMessage =
-                        String.format("Instance values list must contains [%d] values! Actual is [%d]. Row index [%d]",
-                                numAttributes, actualValuesSize, rowIdx);
-                throw new InvalidTrainDataFormatException(errorMessage);
-            }
-            IntStream.range(0, instanceModel.getValues().size()).forEach(attrIdx -> {
-                AttributeModel attributeModel = instancesModel.getAttributes().get(attrIdx);
-                Double value = instanceModel.getValues().get(attrIdx);
-                validateValue(attributeModel, value, rowIdx, attrIdx);
+    public void validate(InstancesValidationContext validationContext) {
+        int numAttributes = validationContext.getAttributes().size();
+        try {
+            validationContext.processInstancesStream((instanceModel, rowIdx) -> {
+                int actualValuesSize = instanceModel.getValues() != null ? instanceModel.getValues().size() : 0;
+                if (actualValuesSize != numAttributes) {
+                    throw new InvalidTrainDataFormatException(
+                            String.format(
+                                    "Instance values list must contains [%d] values! Actual is [%d]. Row index [%d]",
+                                    numAttributes, actualValuesSize, rowIdx));
+                }
+                for (int attrIdx = 0; attrIdx < actualValuesSize; attrIdx++) {
+                    AttributeModel attributeModel = validationContext.getAttributes().get(attrIdx);
+                    Double value = instanceModel.getValues().get(attrIdx);
+                    validateValue(attributeModel, value, rowIdx, attrIdx);
+                }
             });
-        });
+        } catch (IOException ex) {
+            throw new InvalidTrainDataFormatException(
+                    "Error while parsing instances stream: %s".formatted(ex.getMessage()));
+        }
     }
 
     private void validateValue(AttributeModel attributeModel, Double value, int rowIdx, int attrIdx) {
