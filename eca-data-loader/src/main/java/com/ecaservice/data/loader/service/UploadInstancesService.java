@@ -134,7 +134,6 @@ public class UploadInstancesService {
                         .objectPath(objectPath)
                         .inputStream(() -> openInputStream(instancesFile))
                         .contentType(MediaType.APPLICATION_OCTET_STREAM_VALUE)
-                        .size(instancesFile.getSize())
                         .build()
         );
     }
