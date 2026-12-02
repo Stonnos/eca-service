@@ -59,7 +59,7 @@ public class MinioStorageService {
             var stopWatch = new StopWatch();
             stopWatch.start();
             @Cleanup var inputStream = uploadObject.getInputStream().get();
-            long contentLength = Optional.ofNullable(uploadObject.getSize()).orElse((long) inputStream.available());
+            long contentLength = inputStream.available();
             log.info("Object [{}] size is {} bytes", uploadObject.getObjectPath(), contentLength);
             minioStorageMetricsService.trackObjectSizeBytes(contentLength);
             var putObjectArgs = PutObjectArgs.builder()

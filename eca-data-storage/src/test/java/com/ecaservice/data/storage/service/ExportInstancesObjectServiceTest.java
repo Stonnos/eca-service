@@ -6,17 +6,16 @@ import com.ecaservice.data.storage.entity.InstancesEntity;
 import com.ecaservice.data.storage.repository.ExportInstancesObjectRepository;
 import com.ecaservice.data.storage.repository.InstancesRepository;
 import com.ecaservice.data.storage.service.data.UploadInstancesObjectService;
-import eca.data.file.model.InstancesModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.UUID;
 
 import static com.ecaservice.data.storage.TestHelperUtils.createInstancesEntity;
-import static com.ecaservice.data.storage.TestHelperUtils.loadInstancesModel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -96,11 +95,9 @@ class ExportInstancesObjectServiceTest extends AbstractJpaTest {
     }
 
     private void mockUploadInstances() throws IOException {
-        InstancesModel instancesModel = loadInstancesModel();
-        when(storageService.getValidInstancesModel(any(InstancesEntity.class))).thenReturn(instancesModel);
         UploadInstancesResponseDto uploadInstancesResponseDto =
                 new UploadInstancesResponseDto(UUID.randomUUID().toString(), MD_5_HASH);
-        when(uploadInstancesObjectService.uploadInstances(anyString(), any(InstancesModel.class)))
+        when(uploadInstancesObjectService.uploadInstances(anyString(), any(Path.class)))
                 .thenReturn(uploadInstancesResponseDto);
     }
 }

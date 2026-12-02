@@ -23,6 +23,7 @@
             **/util/**/*,
             **/EcaDataStorageApplication.java
         </sonar.coverage.exclusions>
+        <feign-hc5.version>13.2.1</feign-hc5.version>
     </properties>
 
     <dependencies>
@@ -80,6 +81,12 @@
             <groupId>eca.service</groupId>
             <artifactId>core-tracing</artifactId>
             <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-hc5</artifactId>
+            <version>${feign-hc5.version}</version>
         </dependency>
 
         <dependency>

@@ -23,8 +23,11 @@ import com.ecaservice.data.storage.service.SearchQueryCreator;
 import com.ecaservice.data.storage.service.UserService;
 import com.ecaservice.web.dto.model.PageRequestDto;
 import com.ecaservice.web.dto.model.SortFieldRequestDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eca.data.db.InstancesExtractor;
 import eca.data.db.InstancesResultSetConverter;
+import eca.data.file.model.InstancesModel;
+import lombok.Cleanup;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +36,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import weka.core.Instances;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.UUID;
@@ -46,6 +52,7 @@ import static com.ecaservice.data.storage.TestHelperUtils.createInstancesEntity;
 import static com.ecaservice.data.storage.TestHelperUtils.createPageRequestDto;
 import static com.ecaservice.data.storage.TestHelperUtils.loadInstances;
 import static com.ecaservice.data.storage.entity.InstancesEntity_.CREATED;
+import static org.apache.commons.lang3.SystemUtils.USER_DIR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
@@ -57,7 +64,7 @@ import static org.mockito.Mockito.when;
  */
 @Import({StorageServiceImpl.class, InstancesService.class, InstancesBatchService.class,
         StorageTestConfiguration.class, AttributeService.class, CoreFilterConfiguration.class,
-        AttributeMapperImpl.class, SearchQueryCreator.class, InstancesTransformer.class,
+        AttributeMapperImpl.class, SearchQueryCreator.class, InstancesTransformer.class, ObjectMapper.class,
         InstancesResultSetConverter.class, InstancesExtractor.class, FilterTemplateMapperImpl.class})
 class StorageServiceImplTest extends AbstractJpaTest {
 
@@ -229,10 +236,15 @@ class StorageServiceImplTest extends AbstractJpaTest {
     }
 
     @Test
-    void testGetValidInstancesModel() {
+    void testExportValidInstancesModelFile() throws IOException {
         var savedInstances = internalSaveData(TEST_RELATION_NAME);
-        var instancesModel = storageService.getValidInstancesModel(savedInstances);
+        String fileName = String.format("%s/target/instances-%s.json", USER_DIR, UUID.randomUUID());
+        Path path = Path.of(fileName);
+        storageService.exportValidInstancesModel(savedInstances, path);
+        @Cleanup var inputStream = Files.newInputStream(path);
+        var instancesModel = new ObjectMapper().readValue(inputStream, InstancesModel.class);
         assertInstancesModel(instances, instancesModel);
+        Files.deleteIfExists(path);
     }
 
     private InstancesEntity internalSaveData(String relationName) {

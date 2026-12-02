@@ -47,6 +47,8 @@ public class Utils {
 
     private static final String SELECT_QUERY = "select %s from %s order by %s";
 
+    private static final String PAGINATED_SELECT_QUERY = "select %s from %s order by %s limit ? offset ?";
+
     private static final String SELECT_COUNT_DISTINCT_QUERY = "select count(distinct %s) from %s";
 
     private static final String SELECT_QUERY_WITH_NOT_NULL_VALUES = "select %s from %s where %s";
@@ -149,6 +151,20 @@ public class Utils {
         return String.format(SELECT_QUERY, attributes, instancesEntity.getTableName(),
                 instancesEntity.getIdColumnName());
     }
+
+    /**
+     * Builds paginated sql select query with specified columns sorted by id column.
+     *
+     * @param instancesEntity - instances entity
+     * @param columns         - columns list
+     * @return sql select query
+     */
+    public static String buildPaginatedSqlSelectQuery(InstancesEntity instancesEntity, List<String> columns) {
+        String attributes = StringUtils.join(columns, COMMA_SEPARATOR);
+        return String.format(PAGINATED_SELECT_QUERY, attributes, instancesEntity.getTableName(),
+                instancesEntity.getIdColumnName());
+    }
+
 
     /**
      * Builds sql select query with not null values.

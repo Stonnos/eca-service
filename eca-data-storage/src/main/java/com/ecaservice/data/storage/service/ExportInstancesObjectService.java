@@ -1,5 +1,6 @@
 package com.ecaservice.data.storage.service;
 
+import com.ecaservice.common.web.io.TempFile;
 import com.ecaservice.data.loader.dto.UploadInstancesResponseDto;
 import com.ecaservice.data.storage.dto.ExportInstancesResponseDto;
 import com.ecaservice.data.storage.entity.ExportInstancesObjectEntity;
@@ -9,11 +10,14 @@ import com.ecaservice.data.storage.repository.ExportInstancesObjectRepository;
 import com.ecaservice.data.storage.repository.InstancesRepository;
 import com.ecaservice.data.storage.service.data.UploadInstancesObjectService;
 import io.micrometer.tracing.annotation.NewSpan;
+import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * Service for exporting instances to central data storage.
@@ -57,10 +61,12 @@ public class ExportInstancesObjectService {
         }
     }
 
+    @SneakyThrows
     private ExportInstancesResponseDto exportValidInstances(InstancesEntity instancesEntity) {
-        var instancesModel = storageService.getValidInstancesModel(instancesEntity);
+        @Cleanup var targetFile = TempFile.create("instances_%s".formatted(UUID.randomUUID()), ".json");
+        storageService.exportValidInstancesModel(instancesEntity, targetFile.getPath());
         var uploadInstancesResponseDto =
-                uploadInstancesObjectService.uploadInstances(instancesEntity.getUuid(), instancesModel);
+                uploadInstancesObjectService.uploadInstances(instancesEntity.getUuid(), targetFile.getPath());
         createAndSaveExportInstancesObject(instancesEntity, uploadInstancesResponseDto);
         instancesEntity.setLastExportedDate(LocalDateTime.now());
         instancesRepository.save(instancesEntity);

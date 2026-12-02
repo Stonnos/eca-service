@@ -24,7 +24,6 @@ import com.ecaservice.data.storage.service.UserService;
 import com.ecaservice.web.dto.model.AttributeDto;
 import com.ecaservice.web.dto.model.PageDto;
 import com.ecaservice.web.dto.model.PageRequestDto;
-import eca.data.file.model.InstancesModel;
 import io.micrometer.tracing.annotation.NewSpan;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import weka.core.Instances;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -149,9 +149,9 @@ public class StorageServiceImpl implements StorageService {
     }
 
     @Override
-    public InstancesModel getValidInstancesModel(InstancesEntity instancesEntity) {
+    public void exportValidInstancesModel(InstancesEntity instancesEntity, Path targetFile) {
         log.info("Starting to get valid instances model with id [{}]", instancesEntity.getId());
-        return instancesService.getValidInstancesModel(instancesEntity);
+        instancesService.exportValidInstancesModel(instancesEntity, targetFile);
     }
 
     @Override

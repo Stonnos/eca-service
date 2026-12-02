@@ -33,6 +33,10 @@ spring:
     openfeign:
       oauth2:
         clientRegistrationId: api-client
+      httpclient:
+        hc5:
+          ## Enable ch5 client for file streaming
+          enabled: true
   security:
     oauth2:
       client:

@@ -16,6 +16,7 @@
         <sonar.coverage.exclusions>
             **/dto/**/*,
             **/util/**/*,
+            **/io/**/*,
             **/multipart/**/*,
             **/exception/**/*
         </sonar.coverage.exclusions>

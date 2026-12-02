@@ -1,7 +1,6 @@
 package com.ecaservice.data.storage.service;
 
 import com.ecaservice.data.storage.config.EcaDsConfig;
-import com.ecaservice.data.storage.entity.AttributeEntity;
 import com.ecaservice.data.storage.entity.InstancesEntity;
 import com.ecaservice.data.storage.exception.ClassAttributeNotSelectedException;
 import com.ecaservice.data.storage.exception.ClassAttributeValuesIsTooLowException;
@@ -10,17 +9,18 @@ import com.ecaservice.data.storage.model.AttributeInfo;
 import com.ecaservice.data.storage.model.InstancesBatchOptions;
 import com.ecaservice.web.dto.model.PageDto;
 import com.ecaservice.web.dto.model.PageRequestDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eca.data.db.SqlQueryHelper;
 import eca.data.db.SqlTypeUtils;
-import eca.data.file.model.InstancesModel;
+import io.micrometer.tracing.annotation.NewSpan;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import io.micrometer.tracing.annotation.NewSpan;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import weka.core.Instances;
 
+import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -47,6 +47,7 @@ public class InstancesService {
     private final EcaDsConfig ecaDsConfig;
     private final SearchQueryCreator searchQueryCreator;
     private final AttributeService attributeService;
+    private final ObjectMapper objectMapper;
 
     /**
      * Saves training data into database.
@@ -146,12 +147,12 @@ public class InstancesService {
      * 3. Class values number in table is greater than or equal to 2
      *
      * @param instancesEntity - instances entity
-     * @return instances model object
+     * @param targetFile      - target file
      */
     @NewSpan
-    public InstancesModel getValidInstancesModel(InstancesEntity instancesEntity) {
-        log.info("Starting to get valid instances [{}] model from table [{}]", instancesEntity.getRelationName(),
-                instancesEntity.getTableName());
+    public void exportValidInstancesModel(InstancesEntity instancesEntity, Path targetFile) {
+        log.info("Starting to get valid instances [{}] model from table [{}] to file [{}]",
+                instancesEntity.getRelationName(), instancesEntity.getTableName(), targetFile.getFileName());
         var attributes = attributeService.getSelectedAttributes(instancesEntity);
         if (attributes.size() < MIN_NUM_SELECTED_ATTRIBUTES) {
             throw new SelectedAttributesNumberIsTooLowException(instancesEntity.getId());
@@ -163,16 +164,11 @@ public class InstancesService {
         if (countUniqueClassesInTable < MIN_NUM_CLASSES) {
             throw new ClassAttributeValuesIsTooLowException(instancesEntity.getId());
         }
-        var columns = attributes.stream()
-                .map(AttributeEntity::getColumnName)
-                .collect(Collectors.toList());
-        String query = buildSqlSelectQuery(instancesEntity, columns);
-        var extractor = new InstancesModelResultSetExtractor(instancesEntity, attributes);
-        extractor.setDateFormat(ecaDsConfig.getDateFormat());
-        var instancesModel = jdbcTemplate.query(query, extractor);
-        log.info("Instances [{}] model has been fetched for table [{}]", instancesEntity.getRelationName(),
-                instancesEntity.getTableName());
-        return instancesModel;
+        var dataFetcher = new StreamingInstancesModelDataFetcher(jdbcTemplate,
+                objectMapper, instancesEntity, attributes, ecaDsConfig.getDateFormat(), targetFile);
+        dataFetcher.fetchData();
+        log.info("Instances [{}] model has been fetched for table [{}] to file [{}]",
+                instancesEntity.getRelationName(), instancesEntity.getTableName(), targetFile.getFileName());
     }
 
     private int countUniqueClassValuesInTable(InstancesEntity instancesEntity) {
