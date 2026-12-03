@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.IntStream;
 
+import static com.ecaservice.server.util.FileKeys.EXPERIMENT_MODEL_ZIP;
 import static com.ecaservice.server.util.FileKeys.EXPERIMENT_RESULTS_AUC_PREDICTIONS;
 
 /**
@@ -181,8 +182,8 @@ public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepH
 
     private void saveModelToLocalStorage(ExperimentStepEntity experimentStepEntity,
                                          AbstractExperiment<?> experimentHistory) throws IOException {
-        experimentModelLocalStorage.saveModelAsZip(experimentStepEntity.getExperiment().getRequestId(),
-                experimentHistory);
+        String fileName = String.format(EXPERIMENT_MODEL_ZIP, experimentStepEntity.getExperiment().getRequestId());
+        experimentModelLocalStorage.saveModelAsZip(fileName, experimentHistory);
     }
 
     private void saveAucPredictionsToLocalStorage(ExperimentStepEntity experimentStepEntity,

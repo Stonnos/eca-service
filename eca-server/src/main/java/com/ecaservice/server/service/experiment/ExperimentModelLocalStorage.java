@@ -2,23 +2,29 @@ package com.ecaservice.server.service.experiment;
 
 import com.ecaservice.server.config.ExperimentConfig;
 import eca.core.ModelSerializationHelper;
-import eca.dataminer.AbstractExperiment;
 import io.micrometer.tracing.annotation.NewSpan;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.nustaq.serialization.FSTConfiguration;
+import org.nustaq.serialization.FSTObjectOutput;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StopWatch;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.Serializable;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
-
-import static com.ecaservice.server.util.ZipUtils.createZipArchive;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Experiment model local storage.
@@ -30,42 +36,36 @@ import static com.ecaservice.server.util.ZipUtils.createZipArchive;
 @RequiredArgsConstructor
 public class ExperimentModelLocalStorage {
 
+    private static final String ZIP = ".zip";
+    private static final String MODEL = ".model";
+    private static final FSTConfiguration FST_CONFIGURATION = FSTConfiguration.getDefaultConfiguration();
+
     private final ExperimentConfig experimentConfig;
 
     /**
-     * Saves experiment model to local file storage in zip format.
+     * Saves model file to local file storage.
      *
-     * @param requestId  - experiment request id
-     * @param experiment - experiment model
-     * @throws IOException in case of I/O errors
+     * @param fileName - file name
+     * @param model    - some data
      */
     @NewSpan
-    public void saveModelAsZip(String requestId, AbstractExperiment<?> experiment) throws IOException {
-        log.info("Starting to save experiment [{}] model to local storage", requestId);
+    public void saveModelAsZip(String fileName, Serializable model) throws IOException {
+        log.info("Starting to save model to local storage zip file [{}]", fileName);
         StopWatch stopWatch = new StopWatch();
-
-        String modelFilePath =
-                String.format("%s/experiment-%s.model", experimentConfig.getExperimentLocalStoragePath(), requestId);
-        File modelFile = new File(modelFilePath);
-        log.info("Starting to save experiment [{}] model to file [{}]", requestId, modelFilePath);
-        stopWatch.start("saveModel");
-        ModelSerializationHelper.serialize(modelFile, experiment);
-        stopWatch.stop();
-        log.info("Experiment [{}] model has been saved to file [{}]. Total time {} ms.", requestId, modelFilePath,
-                stopWatch.getLastTaskInfo().getTimeMillis());
-
-        String modelZipFilePath =
-                String.format("%s/experiment-%s.zip", experimentConfig.getExperimentLocalStoragePath(), requestId);
-        log.info("Starting to save experiment [{}] model to zip file [{}]", requestId, modelZipFilePath);
-        stopWatch.start("saveZipModel");
-        createZipArchive(modelFilePath, modelZipFilePath);
-        stopWatch.stop();
-        log.info("Experiment [{}] model has been saved to zip file [{}]. Total time {} ms.", requestId,
-                modelZipFilePath, stopWatch.getLastTaskInfo().getTimeMillis());
-
-        //Deletes original model file from disk
-        deleteFile(modelFile);
-        log.info("Experiment [{}] model has been saved to local storage", requestId);
+        String entryName = StringUtils.replace(fileName, ZIP, MODEL);
+        Path zipPath = Path.of(experimentConfig.getExperimentLocalStoragePath(), fileName);
+        Files.createDirectories(zipPath.getParent());
+        try (OutputStream outputStream = Files.newOutputStream(zipPath);
+             OutputStream bufferedOutputStream = new BufferedOutputStream(outputStream);
+             ZipOutputStream zipOutputStream = new ZipOutputStream(bufferedOutputStream)) {
+            zipOutputStream.putNextEntry(new ZipEntry(entryName));
+            FSTObjectOutput out = new FSTObjectOutput(zipOutputStream, FST_CONFIGURATION);
+            out.writeObject(model);
+            out.flush();
+            zipOutputStream.closeEntry();
+        }
+        log.info("Model has been saved to zip file [{}]. Total time {} ms.", zipPath.getFileName(),
+                stopWatch.getTotalTimeMillis());
     }
 
     /**
