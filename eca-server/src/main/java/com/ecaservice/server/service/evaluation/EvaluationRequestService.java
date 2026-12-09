@@ -18,6 +18,7 @@ import com.ecaservice.server.repository.EvaluationLogRepository;
 import com.ecaservice.server.service.TaskWorker;
 import com.ecaservice.server.service.data.InstancesLoaderService;
 import com.ecaservice.server.service.evaluation.initializers.ClassifierInitializerService;
+import eca.core.Compressible;
 import eca.core.evaluation.EvaluationResults;
 import eca.core.model.ClassificationModel;
 import io.micrometer.tracing.annotation.NewSpan;
@@ -43,6 +44,7 @@ import static com.ecaservice.server.util.S3ObjectPaths.CLASSIFIER_PATH_FORMAT;
 import static com.ecaservice.server.util.Utils.buildClassificationModel;
 import static com.ecaservice.server.util.Utils.buildEvaluationResultsModel;
 import static com.ecaservice.server.util.Utils.buildInternalErrorEvaluationResultsModel;
+import static com.ecaservice.server.util.Utils.getInstancesDimension;
 
 /**
  * Evaluation request service.
@@ -190,9 +192,21 @@ public class EvaluationRequestService {
         }
     }
 
+    private void compressModel(EvaluationLog evaluationLog, ClassificationModel classificationModel) {
+        int instancesDimension = getInstancesDimension(classificationModel.getData());
+        if (instancesDimension > appProperties.getMaxDatasetDimensionThresholdToStore()) {
+            classificationModel.getData().delete();
+            if (classificationModel.getClassifier() instanceof Compressible compressible) {
+                compressible.compress();
+            }
+            log.info("Classifier model [{}] has been compressed", evaluationLog.getRequestId());
+        }
+    }
+
     private void uploadModel(EvaluationResults evaluationResults, EvaluationLog evaluationLog) throws IOException {
         String modelPath = String.format(CLASSIFIER_PATH_FORMAT, evaluationLog.getRequestId());
         ClassificationModel classificationModel = buildClassificationModel(evaluationResults);
+        compressModel(evaluationLog, classificationModel);
         classifierModelObjectSaver.saveModel(classificationModel, modelPath);
         evaluationLog.setModelPath(modelPath);
     }

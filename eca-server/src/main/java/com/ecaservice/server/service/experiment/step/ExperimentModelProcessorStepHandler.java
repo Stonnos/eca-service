@@ -1,6 +1,7 @@
 package com.ecaservice.server.service.experiment.step;
 
 import com.ecaservice.s3.client.minio.exception.ObjectStorageException;
+import com.ecaservice.server.config.AppProperties;
 import com.ecaservice.server.config.ExperimentConfig;
 import com.ecaservice.server.exception.EvaluationCanceledException;
 import com.ecaservice.server.exception.EvaluationTimeoutException;
@@ -42,6 +43,7 @@ import java.util.stream.IntStream;
 
 import static com.ecaservice.server.util.FileKeys.EXPERIMENT_MODEL_ZIP;
 import static com.ecaservice.server.util.FileKeys.EXPERIMENT_RESULTS_AUC_PREDICTIONS;
+import static com.ecaservice.server.util.Utils.getInstancesDimension;
 
 /**
  * Step handler for experiment model processing.
@@ -52,6 +54,7 @@ import static com.ecaservice.server.util.FileKeys.EXPERIMENT_RESULTS_AUC_PREDICT
 @Component
 public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepHandler {
 
+    private final AppProperties appProperties;
     private final ExperimentConfig experimentConfig;
     private final InstancesLoaderService instancesLoaderService;
     private final ExperimentProcessorService experimentProcessorService;
@@ -64,6 +67,7 @@ public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepH
     /**
      * Constructor with parameters.
      *
+     * @param appProperties               - app properties
      * @param experimentConfig            - experiment config
      * @param instancesLoaderService      - instances loader service
      * @param experimentProcessorService  - experiment processor service
@@ -73,7 +77,8 @@ public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepH
      * @param experimentProgressService   - experiment progress service
      * @param experimentRepository        - experiment repository
      */
-    public ExperimentModelProcessorStepHandler(ExperimentConfig experimentConfig,
+    public ExperimentModelProcessorStepHandler(AppProperties appProperties,
+                                               ExperimentConfig experimentConfig,
                                                InstancesLoaderService instancesLoaderService,
                                                ExperimentProcessorService experimentProcessorService,
                                                ExecutorService executorService,
@@ -82,6 +87,7 @@ public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepH
                                                ExperimentProgressService experimentProgressService,
                                                ExperimentRepository experimentRepository) {
         super(ExperimentStep.EXPERIMENT_PROCESSING);
+        this.appProperties = appProperties;
         this.experimentConfig = experimentConfig;
         this.instancesLoaderService = instancesLoaderService;
         this.experimentProcessorService = experimentProcessorService;
@@ -100,6 +106,7 @@ public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepH
             experimentStepService.start(experimentStepEntity);
             Instances data = getInstances(experimentContext);
             processExperiment(data, experimentContext);
+            compressModel(experimentContext.getExperiment(), experimentContext.getExperimentHistory());
             saveModelToLocalStorage(experimentStepEntity, experimentContext.getExperimentHistory());
             saveAucPredictionsToLocalStorage(experimentStepEntity, experimentContext.getExperimentHistory());
             saveMaxPctCorrectValue(experimentContext);
@@ -178,6 +185,15 @@ public class ExperimentModelProcessorStepHandler extends AbstractExperimentStepH
                         String.format("Can't find best evaluation results for experiment [%s]",
                                 experiment.getRequestId())));
         experiment.setMaxPctCorrect(BigDecimal.valueOf(bestEvaluationResults.getEvaluation().pctCorrect()));
+    }
+
+    private void compressModel(Experiment experiment, AbstractExperiment<?> experimentHistory) {
+        int instancesDimension = getInstancesDimension(experimentHistory.getData());
+        if (instancesDimension > appProperties.getMaxDatasetDimensionThresholdToStore()) {
+            experimentHistory.getData().delete();
+            experimentHistory.compress();
+            log.info("Experiment model [{}] has been compressed", experiment.getRequestId());
+        }
     }
 
     private void saveModelToLocalStorage(ExperimentStepEntity experimentStepEntity,
