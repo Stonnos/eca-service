@@ -69,6 +69,8 @@ class EvaluationProcessManagerTest extends AbstractEvaluationProcessManagerTest<
 
     @MockBean
     private FormTemplateProvider formTemplateProvider;
+    @MockBean
+    private ClassifierModelObjectSaver classifierModelObjectSaver;
 
     @Autowired
     private EvaluationLogRepository evaluationLogRepository;

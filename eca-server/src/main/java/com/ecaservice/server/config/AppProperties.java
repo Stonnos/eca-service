@@ -13,6 +13,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AppProperties {
 
     private static final int DEFAULT_MAXIMUM_PAGES_NUM = 99;
+    private static final int DEFAULT_MODEL_IN_MEMORY_THRESHOLD_BYTES = 8 * 1024 * 1024; //8mb
 
     /**
      * Thread pool size for async tasks
@@ -58,6 +59,11 @@ public class AppProperties {
      * Model cache size
      */
     private Integer modelCacheSize;
+
+    /**
+     * Model in memory threshold bytes for saving
+     */
+    private Integer modelInMemoryThresholdBytes = DEFAULT_MODEL_IN_MEMORY_THRESHOLD_BYTES;
 
     /**
      * Auto remove expired models

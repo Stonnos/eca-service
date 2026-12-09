@@ -60,6 +60,7 @@ public class EvaluationRequestService {
     private final EvaluationService evaluationService;
     private final ClassifierInitializerService classifierInitializerService;
     private final ObjectStorageService objectStorageService;
+    private final ClassifierModelObjectSaver classifierModelObjectSaver;
     private final InstancesLoaderService instancesLoaderService;
     private final EvaluationLogService evaluationLogService;
     private final ClassifierOptionsAdapter classifierOptionsAdapter;
@@ -192,7 +193,7 @@ public class EvaluationRequestService {
     private void uploadModel(EvaluationResults evaluationResults, EvaluationLog evaluationLog) throws IOException {
         String modelPath = String.format(CLASSIFIER_PATH_FORMAT, evaluationLog.getRequestId());
         ClassificationModel classificationModel = buildClassificationModel(evaluationResults);
-        objectStorageService.uploadObject(classificationModel, modelPath);
+        classifierModelObjectSaver.saveModel(classificationModel, modelPath);
         evaluationLog.setModelPath(modelPath);
     }
 
