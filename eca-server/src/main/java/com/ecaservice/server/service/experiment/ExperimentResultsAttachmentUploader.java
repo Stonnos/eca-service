@@ -8,6 +8,7 @@ import com.ecaservice.server.model.entity.ExperimentResultsEntity;
 import com.ecaservice.server.repository.ExperimentResultsEntityRepository;
 import com.ecaservice.server.service.EvaluationResultsAttachmentService;
 import com.ecaservice.server.service.EvaluationResultsAttachmentUploader;
+import com.ecaservice.web.dto.model.EvaluationResultsAttachmentStatusDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -53,5 +54,26 @@ public class ExperimentResultsAttachmentUploader implements EvaluationResultsAtt
         evaluationResultsAttachmentService.saveAttachment(file, evaluationAttachmentData);
         log.info("Experiment results [{}] attachment [{}], type [{}] has been uploaded",
                 modelId, file.getOriginalFilename(), attachmentType);
+    }
+
+    @Override
+    public EvaluationResultsAttachmentStatusDto getAttachmentStatus(Long modelId,
+                                                                    EvaluationResultsAttachmentType attachmentType) {
+        log.info("Gets evaluation results attachment status, type [{}] for experiment results [{}]", attachmentType,
+                modelId);
+        ExperimentResultsEntity experimentResultsEntity = experimentResultsEntityRepository.findById(modelId)
+                .orElseThrow(() -> new EntityNotFoundException(ExperimentResultsEntity.class, modelId));
+        Experiment experiment = experimentResultsEntity.getExperiment();
+        String key = String.format(EXPERIMENT_RESULTS_KEY_FORMAT, experiment.getRequestId(),
+                experimentResultsEntity.getId());
+        var attachment = evaluationResultsAttachmentService.findAttachment(key, attachmentType);
+        var evaluationResultsAttachmentStatusDto = new EvaluationResultsAttachmentStatusDto();
+        if (attachment != null) {
+            evaluationResultsAttachmentStatusDto.setExists(true);
+            evaluationResultsAttachmentStatusDto.setUpdated(attachment.getUpdatedDate());
+        }
+        log.info("Evaluation results attachment status, type [{}] has been fetched for experiment results [{}]: {}",
+                attachmentType, modelId, evaluationResultsAttachmentStatusDto);
+        return evaluationResultsAttachmentStatusDto;
     }
 }

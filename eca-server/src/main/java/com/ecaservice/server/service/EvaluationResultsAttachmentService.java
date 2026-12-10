@@ -71,7 +71,7 @@ public class EvaluationResultsAttachmentService {
      * @param attachmentType - attachment type
      * @return evaluation results attachment bytes
      */
-    public byte[] getAttachment(String key, EvaluationResultsAttachmentType attachmentType) {
+    public byte[] getAttachmentPayload(String key, EvaluationResultsAttachmentType attachmentType) {
         log.info("Gets evaluation results attachment [{}], type [{}]", key, attachmentType);
         var evaluationResultsAttachmentEntity =
                 evaluationResultsAttachmentRepository.findByKeyAndAttachmentType(key, attachmentType);
@@ -91,6 +91,18 @@ public class EvaluationResultsAttachmentService {
                     ex.getMessage(), ex);
             throw new IllegalStateException(ex);
         }
+    }
+
+    /**
+     * Checks if evaluation results attachment exists.
+     *
+     * @param key            - attachment key
+     * @param attachmentType - attachment type
+     * @return evaluation results attachment
+     */
+    public EvaluationResultsAttachmentEntity findAttachment(String key,
+                                                            EvaluationResultsAttachmentType attachmentType) {
+        return evaluationResultsAttachmentRepository.findByKeyAndAttachmentType(key, attachmentType);
     }
 
     private void saveOrUpdateAttachmentEntity(EvaluationAttachmentData evaluationAttachmentData) {

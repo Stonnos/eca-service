@@ -3144,6 +3144,132 @@ a|
 } ]
 ----
 |===
+=== Gets experiment results attachment status
+
+__GET__ */experiment/experiment-results-attachment-status* - Gets experiment results attachment status
+
+*Security requirement*
+
+[cols="^50%,^50%",options="header"]
+|===
+|*Name*|*Scopes*
+|
+<<EcaAuth>>
+a|
+
+* web
+
+|===
+
+
+*Request parameters*
+[width=100%]
+|===
+|*Name*|*Description*|*Location*|*Schema*
+|*modelId**
+|Experiment results id
+|query
+a|
+__integer__
+__(int64)__
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+|*attachmentType**
+|Attachment type
+|query
+a|
+__string__
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+*Values*:
+
+* ROC_CURVE_IMAGE
+|===
+
+*Api responses*
+[width=100%]
+|===
+|*Code*|*Description*|*Content type*|*Schema*|*Example*
+|200
+|OK
+|*application/json*
+|
+<<EvaluationResultsAttachmentStatusDto>>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+a|
+[source,json]
+----
+{
+  "exists" : true,
+  "updated" : "2021-07-01 14:00:00"
+}
+----
+|400
+|Bad request
+|*application/json*
+|-
+a|
+[source,json]
+----
+[ {
+  "fieldName" : null,
+  "code" : "DataNotFound",
+  "errorMessage" : "Entity with search key [1] not found!"
+} ]
+----
+|401
+|Not authorized
+|*application/json*
+|-
+a|
+[source,json]
+----
+{
+  "error" : "unauthorized",
+  "error_description" : "Full authentication is required to access this resource"
+}
+----
+|===
 === Gets experiment ERS report
 
 __GET__ */experiment/ers-report/{id}* - Gets experiment ERS report
@@ -6156,6 +6282,132 @@ a|
   "code" : "DataNotFound",
   "errorMessage" : "Entity with search key [1] not found!"
 } ]
+----
+|===
+=== Gets evaluation results attachment status
+
+__GET__ */evaluation/evaluation-results-attachment-status* - Gets evaluation results attachment status
+
+*Security requirement*
+
+[cols="^50%,^50%",options="header"]
+|===
+|*Name*|*Scopes*
+|
+<<EcaAuth>>
+a|
+
+* web
+
+|===
+
+
+*Request parameters*
+[width=100%]
+|===
+|*Name*|*Description*|*Location*|*Schema*
+|*modelId**
+|Evaluation log id
+|query
+a|
+__integer__
+__(int64)__
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+|*attachmentType**
+|Attachment type
+|query
+a|
+__string__
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+*Values*:
+
+* ROC_CURVE_IMAGE
+|===
+
+*Api responses*
+[width=100%]
+|===
+|*Code*|*Description*|*Content type*|*Schema*|*Example*
+|200
+|OK
+|*application/json*
+|
+<<EvaluationResultsAttachmentStatusDto>>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+a|
+[source,json]
+----
+{
+  "exists" : true,
+  "updated" : "2021-07-01 14:00:00"
+}
+----
+|400
+|Bad request
+|*application/json*
+|-
+a|
+[source,json]
+----
+[ {
+  "fieldName" : null,
+  "code" : "DataNotFound",
+  "errorMessage" : "Entity with search key [1] not found!"
+} ]
+----
+|401
+|Not authorized
+|*application/json*
+|-
+a|
+[source,json]
+----
+{
+  "error" : "unauthorized",
+  "error_description" : "Full authentication is required to access this resource"
+}
 ----
 |===
 === Gets evaluation log details
@@ -13192,6 +13444,51 @@ __string__
 
 
 *Max. length*: 8
+
+
+
+
+
+
+
+
+
+
+|===
+=== EvaluationResultsAttachmentStatusDto
+:table-caption: Table
+.Evaluation results attachment dto
+[width=100%]
+|===
+|*Name*|*Description*|*Schema*
+|*exists*
+|Flag indicating whether the evaluation results attachment exists
+a|
+__boolean__
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+|*updated*
+|Evaluation results attachment last updated date
+a|
+__string__
+
+
+
+
+*Max. length*: 19
 
 
 

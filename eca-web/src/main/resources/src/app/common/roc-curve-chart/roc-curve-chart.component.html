@@ -30,7 +30,7 @@
       <button pButton
               type="button"
               class="ml-3"
-              label="Сохранить для отчета"
+              label="{{ attachmentStatusDto?.exists ? 'Обновить для отчета' : 'Сохранить для отчета' }}"
               (click)="saveImage()"
               [disabled]="loading"
               icon="pi pi-file">
