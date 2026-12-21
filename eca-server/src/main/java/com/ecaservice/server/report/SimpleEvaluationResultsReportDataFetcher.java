@@ -59,7 +59,7 @@ public class SimpleEvaluationResultsReportDataFetcher implements EvaluationResul
             GetEvaluationResultsResponse evaluationResultsResponse =
                     ersRequestService.getEvaluationResults(evaluationResultsRequestEntity.getRequestId());
             String rocAttachmentKey = String.format(EVALUATION_KEY_FORMAT, evaluationLog.getRequestId());
-            byte[] rocImage = evaluationResultsAttachmentService.getAttachment(rocAttachmentKey,
+            byte[] rocImage = evaluationResultsAttachmentService.getAttachmentPayload(rocAttachmentKey,
                     EvaluationResultsAttachmentType.ROC_CURVE_IMAGE);
             String externalDetailsUrl = getExternalDetailsUrl(evaluationLog);
             EvaluationResultsReportInputData evaluationResultsReportInputData =

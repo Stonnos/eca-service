@@ -1,6 +1,0 @@
-{
-  "type": "knn",
-  "distanceType": "EUCLID",
-  "numNeighbours": 10,
-  "weight": 1.0
-}

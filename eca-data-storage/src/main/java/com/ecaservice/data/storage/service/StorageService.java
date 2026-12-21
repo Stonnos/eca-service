@@ -6,11 +6,11 @@ import com.ecaservice.data.storage.entity.InstancesEntity;
 import com.ecaservice.web.dto.model.AttributeDto;
 import com.ecaservice.web.dto.model.PageDto;
 import com.ecaservice.web.dto.model.PageRequestDto;
-import eca.data.file.model.InstancesModel;
 import org.springframework.data.domain.Page;
 import org.springframework.validation.annotation.Validated;
 import weka.core.Instances;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import static com.ecaservice.data.storage.dictionary.FilterDictionaries.INSTANCES_TEMPLATE;
@@ -89,9 +89,9 @@ public interface StorageService {
      * 3. Class values number in table is greater than or equal to 2
      *
      * @param instancesEntity - instances entity
-     * @return instances model object
+     * @param targetFile      - target file
      */
-    InstancesModel getValidInstancesModel(InstancesEntity instancesEntity);
+    void exportValidInstancesModel(InstancesEntity instancesEntity, Path targetFile);
 
     /**
      * Gets instances attributes.

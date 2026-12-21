@@ -25,6 +25,7 @@ import com.ecaservice.web.dto.model.ChartDto;
 import com.ecaservice.web.dto.model.ClassifyInstanceRequestDto;
 import com.ecaservice.web.dto.model.ClassifyInstanceResultDto;
 import com.ecaservice.web.dto.model.CreateExperimentResultDto;
+import com.ecaservice.web.dto.model.EvaluationResultsAttachmentStatusDto;
 import com.ecaservice.web.dto.model.ExperimentDto;
 import com.ecaservice.web.dto.model.ExperimentErsReportDto;
 import com.ecaservice.web.dto.model.ExperimentProgressDto;
@@ -939,5 +940,65 @@ public class ExperimentController {
         log.info("Request to upload experiment results attachment [{}], type [{}] for evaluation log [{}]",
                 attachmentFile.getOriginalFilename(), attachmentType, id);
         experimentResultsAttachmentUploader.uploadAttachment(id, attachmentFile, attachmentType);
+    }
+
+    /**
+     * Gets experiment results attachment status.
+     *
+     * @param modelId        - experiment results id
+     * @param attachmentType - attachment type
+     * @return valuation results attachment status
+     */
+    @PreAuthorize("hasAuthority('SCOPE_web')")
+    @Operation(
+            description = "Gets experiment results attachment status",
+            summary = "Gets experiment results attachment status",
+            security = @SecurityRequirement(name = ECA_AUTHENTICATION_SECURITY_SCHEME, scopes = SCOPE_WEB),
+            responses = {
+                    @ApiResponse(description = "OK", responseCode = "200",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "EvaluationResultsAttachmentStatus",
+                                                    ref = "#/components/examples/EvaluationResultsAttachmentStatus"
+                                            )
+                                    },
+                                    schema = @Schema(implementation = EvaluationResultsAttachmentStatusDto.class)
+                            )
+                    ),
+                    @ApiResponse(description = "Bad request", responseCode = "400",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "DataNotFoundResponse",
+                                                    ref = "#/components/examples/DataNotFoundResponse"
+                                            )
+                                    }
+                            )
+                    ),
+                    @ApiResponse(description = "Not authorized", responseCode = "401",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "NotAuthorizedResponse",
+                                                    ref = "#/components/examples/NotAuthorizedResponse"
+                                            )
+                                    }
+                            )
+                    )
+            }
+    )
+    @GetMapping(value = "/experiment-results-attachment-status")
+    public EvaluationResultsAttachmentStatusDto getEvaluationResultsAttachmentStatus(
+            @Parameter(description = "Experiment results id", required = true)
+            @RequestParam Long modelId,
+            @Parameter(description = "Attachment type", required = true)
+            @RequestParam EvaluationResultsAttachmentType attachmentType) {
+        log.info("Request to get evaluation results attachment status for experiment results [{}], type [{}]", modelId,
+                attachmentType);
+        return experimentResultsAttachmentUploader.getAttachmentStatus(modelId, attachmentType);
     }
 }

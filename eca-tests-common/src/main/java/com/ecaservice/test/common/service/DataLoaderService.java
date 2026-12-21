@@ -40,13 +40,13 @@ public class DataLoaderService {
     public String uploadInstances(Resource resource) {
         String fileName = resource.getFilename();
         String dataUuid;
-        log.info("Starting to upload instances file [{}] to data storage", fileName);
+        log.debug("Starting to upload instances file [{}] to data storage", fileName);
         monitorsMap.putIfAbsent(fileName, new Object());
         try {
             synchronized (monitorsMap.get(fileName)) {
                 dataUuid = uploadedInstancesCache.get(fileName);
                 if (!StringUtils.isEmpty(dataUuid)) {
-                    log.info("Instances file [{}] uuid [{}] has been taken from cache", fileName, dataUuid);
+                    log.debug("Instances file [{}] uuid [{}] has been taken from cache", fileName, dataUuid);
                 } else {
                     dataUuid = internalUploadInstances(resource);
                 }

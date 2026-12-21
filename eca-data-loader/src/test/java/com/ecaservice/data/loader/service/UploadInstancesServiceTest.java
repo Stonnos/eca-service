@@ -9,6 +9,7 @@ import com.ecaservice.data.loader.entity.InstancesEntity;
 import com.ecaservice.data.loader.mapping.InstancesMapperImpl;
 import com.ecaservice.data.loader.repository.InstancesRepository;
 import com.ecaservice.data.loader.validation.InstancesValidator;
+import com.ecaservice.data.loader.validation.StreamingInstancesValidator;
 import com.ecaservice.s3.client.minio.exception.ObjectStorageException;
 import com.ecaservice.s3.client.minio.model.UploadObject;
 import com.ecaservice.s3.client.minio.service.MinioStorageService;
@@ -40,7 +41,7 @@ import static org.mockito.Mockito.doThrow;
  */
 @ComponentScan(basePackageClasses = InstancesValidator.class)
 @Import({UploadInstancesService.class, ObjectMapper.class, AppProperties.class,
-        InstancesReader.class, InstancesDeserializer.class, InstancesMapperImpl.class})
+        StreamingInstancesValidator.class, InstancesMapperImpl.class})
 class UploadInstancesServiceTest extends AbstractJpaTest {
 
     @MockBean

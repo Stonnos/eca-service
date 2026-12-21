@@ -63,7 +63,7 @@ public class ExperimentResultsReportDataFetcher implements EvaluationResultsRepo
                     ersRequestService.getEvaluationResults(experimentResultsRequest.getRequestId());
             String rocAttachmentKey = String.format(EXPERIMENT_RESULTS_KEY_FORMAT, experiment.getRequestId(),
                     experimentResultsEntity.getId());
-            byte[] rocImage = evaluationResultsAttachmentService.getAttachment(rocAttachmentKey,
+            byte[] rocImage = evaluationResultsAttachmentService.getAttachmentPayload(rocAttachmentKey,
                     EvaluationResultsAttachmentType.ROC_CURVE_IMAGE);
             String externalDetailsUrl = getExternalDetailsUrl(experimentResultsEntity);
             EvaluationResultsReportInputData evaluationResultsReportInputData =

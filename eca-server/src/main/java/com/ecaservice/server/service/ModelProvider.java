@@ -31,7 +31,7 @@ public class ModelProvider {
     @PostConstruct
     public void initializeCache() {
         this.modelsCache = CacheBuilder.newBuilder()
-                .expireAfterWrite(appProperties.getModelCacheTtlSeconds(), TimeUnit.SECONDS)
+                .expireAfterAccess(appProperties.getModelCacheTtlSeconds(), TimeUnit.SECONDS)
                 .maximumSize(appProperties.getModelCacheSize())
                 .build(modelCacheLoader);
         log.info("Models cache has been initialized");

@@ -9,6 +9,7 @@ import {
   RocCurveDataDto,
   ClassifyInstanceRequestDto,
   ClassifyInstanceResultDto,
+  EvaluationResultsAttachmentStatusDto,
   RequestStatusStatisticsDto, ExperimentResultsDetailsDto, ExperimentProgressDto, S3ContentResponseDto, ChartDto
 } from "../../../../../../../target/generated-sources/typescript/eca-web-dto";
 import { saveAs } from 'file-saver/dist/FileSaver';
@@ -162,11 +163,22 @@ export class ExperimentsService implements RocCurveService, ClassifyInstanceServ
     return this.http.post<ClassifyInstanceResultDto>(this.serviceUrl + '/classify-instance', classifyInstanceRequestDto, { headers: headers });
   }
 
-  public uploadEvaluationResultsAttachmentService(modelId: number, file: File, attachmentType: EvaluationResultsAttachmentType): Observable<any> {
+  public uploadEvaluationResultsAttachment(modelId: number, file: File, attachmentType: EvaluationResultsAttachmentType): Observable<any> {
     const formData = new FormData();
     formData.append('id', modelId.toString());
     formData.append('attachmentFile', file, file.name);
     formData.append('attachmentType', attachmentType.toString());
     return this.http.post<any>(this.serviceUrl + '/upload-experiment-results-attachment', formData);
+  }
+
+  public getEvaluationResultsAttachmentStatus(modelId: number, attachmentType: EvaluationResultsAttachmentType): Observable<EvaluationResultsAttachmentStatusDto> {
+    const headers = new HttpHeaders({
+      'Content-type': 'application/json; charset=utf-8'
+    });
+    let params = new HttpParams()
+      .set('modelId', modelId.toString())
+      .set('attachmentType', attachmentType.toString());
+    const options = { headers: headers, params: params };
+    return this.http.get<EvaluationResultsAttachmentStatusDto>(this.serviceUrl + '/experiment-results-attachment-status', options);
   }
 }

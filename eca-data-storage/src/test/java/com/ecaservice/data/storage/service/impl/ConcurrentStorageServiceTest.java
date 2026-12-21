@@ -18,6 +18,7 @@ import com.ecaservice.data.storage.service.InstancesTransformer;
 import com.ecaservice.data.storage.service.SearchQueryCreator;
 import com.ecaservice.data.storage.service.StorageService;
 import com.ecaservice.data.storage.service.UserService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -45,7 +46,7 @@ import static org.mockito.Mockito.when;
 @EnableAspectJAutoProxy
 @Import({StorageServiceImpl.class, InstancesService.class, InstancesBatchService.class,
         StorageTestConfiguration.class, AttributeService.class, AttributeMapperImpl.class, InstancesTransformer.class,
-        CoreLockAutoConfiguration.class})
+        CoreLockAutoConfiguration.class, ObjectMapper.class})
 class ConcurrentStorageServiceTest extends AbstractJpaTest {
 
     private static final int NUM_THREADS = 2;

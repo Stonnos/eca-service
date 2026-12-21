@@ -13,6 +13,7 @@ import com.ecaservice.data.storage.repository.InstancesRepository;
 import com.ecaservice.data.storage.service.impl.StorageServiceImpl;
 import com.ecaservice.web.dto.model.ContingencyTableReportDto;
 import com.ecaservice.web.dto.model.ContingencyTableRequestDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eca.data.db.InstancesExtractor;
 import eca.data.db.InstancesResultSetConverter;
 import eca.statistics.contingency.ContingencyTable;
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.when;
  * @author Roman Batygin
  */
 @Import({StorageServiceImpl.class, InstancesService.class, InstancesBatchService.class,
-        StorageTestConfiguration.class, AttributeService.class,
+        StorageTestConfiguration.class, AttributeService.class, ObjectMapper.class,
         AttributeMapperImpl.class, SearchQueryCreator.class, InstancesTransformer.class, InstancesMapperImpl.class,
         InstancesResultSetConverter.class, InstancesExtractor.class, ContingencyTableReportService.class})
 class ContingencyTableReportServiceTest extends AbstractJpaTest {

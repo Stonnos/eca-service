@@ -1,40 +1,40 @@
 package com.ecaservice.server.service.experiment;
 
 import com.ecaservice.common.web.exception.EntityNotFoundException;
+import com.ecaservice.s3.client.minio.service.MinioStorageService;
 import com.ecaservice.server.TestHelperUtils;
-import com.ecaservice.server.model.EvaluationAttachmentData;
+import com.ecaservice.server.model.entity.EvaluationResultsAttachmentEntity;
 import com.ecaservice.server.model.entity.EvaluationResultsAttachmentType;
 import com.ecaservice.server.model.entity.Experiment;
 import com.ecaservice.server.model.entity.ExperimentResultsEntity;
+import com.ecaservice.server.repository.EvaluationResultsAttachmentRepository;
 import com.ecaservice.server.repository.ExperimentRepository;
 import com.ecaservice.server.repository.ExperimentResultsEntityRepository;
 import com.ecaservice.server.repository.InstancesInfoRepository;
 import com.ecaservice.server.service.AbstractJpaTest;
 import com.ecaservice.server.service.EvaluationResultsAttachmentService;
+import com.ecaservice.web.dto.model.EvaluationResultsAttachmentStatusDto;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static com.ecaservice.server.util.EvaluationResultsAttachmentKeys.EXPERIMENT_RESULTS_KEY_FORMAT;
 import static com.ecaservice.server.util.S3ObjectPaths.EXPERIMENT_RESULTS_ATTACHMENT_PATH_FORMAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * Unit tests for {@link ExperimentResultsAttachmentUploader} class.
  *
  * @author Roman Batygin
  */
-@Import(ExperimentResultsAttachmentUploader.class)
+@Import({ExperimentResultsAttachmentUploader.class, EvaluationResultsAttachmentService.class})
 class ExperimentResultsAttachmentUploaderTest extends AbstractJpaTest {
 
     private static final String FILE_PARAM_NAME = "file";
@@ -42,6 +42,9 @@ class ExperimentResultsAttachmentUploaderTest extends AbstractJpaTest {
     private static final String EXPECTED_ATTACHMENT_FILE_NAME_FORMAT = "roc-curve-image-%d.png";
     private static final byte[] FILE_CONTENT = "sample-image-bytes".getBytes();
     private static final Long NON_EXISTENT_MODEL_ID = -1L;
+
+    @MockBean
+    private MinioStorageService minioStorageService;
 
     @Autowired
     private ExperimentResultsEntityRepository experimentResultsEntityRepository;
@@ -52,7 +55,10 @@ class ExperimentResultsAttachmentUploaderTest extends AbstractJpaTest {
     @Autowired
     private InstancesInfoRepository instancesInfoRepository;
 
-    @MockBean
+    @Autowired
+    private EvaluationResultsAttachmentRepository evaluationResultsAttachmentRepository;
+
+    @Autowired
     private EvaluationResultsAttachmentService evaluationResultsAttachmentService;
 
     @Autowired
@@ -63,6 +69,7 @@ class ExperimentResultsAttachmentUploaderTest extends AbstractJpaTest {
         experimentResultsEntityRepository.deleteAll();
         experimentRepository.deleteAll();
         instancesInfoRepository.deleteAll();
+        experimentResultsEntityRepository.deleteAll();
     }
 
     @Test
@@ -82,22 +89,16 @@ class ExperimentResultsAttachmentUploaderTest extends AbstractJpaTest {
                 EvaluationResultsAttachmentType.ROC_CURVE_IMAGE
         );
 
-        ArgumentCaptor<EvaluationAttachmentData> dataCaptor =
-                ArgumentCaptor.forClass(EvaluationAttachmentData.class);
-        verify(evaluationResultsAttachmentService).saveAttachment(eq(file), dataCaptor.capture());
-
+        String key = String.format(EXPERIMENT_RESULTS_KEY_FORMAT, experiment.getRequestId(), resultsEntity.getId());
         String expectedFileName = String.format(EXPECTED_ATTACHMENT_FILE_NAME_FORMAT, resultsEntity.getId());
-        EvaluationAttachmentData capturedData = dataCaptor.getValue();
-        assertThat(capturedData).isNotNull();
-        assertThat(capturedData.getKey())
-                .isEqualTo(String.format(
-                        EXPERIMENT_RESULTS_KEY_FORMAT,
-                        experiment.getRequestId(),
-                        resultsEntity.getId()
-                ));
-        assertThat(capturedData.getAttachmentType())
+        var attachment =
+                evaluationResultsAttachmentService.findAttachment(key, EvaluationResultsAttachmentType.ROC_CURVE_IMAGE);
+
+        assertThat(attachment).isNotNull();
+        assertThat(attachment.getKey()).isEqualTo(key);
+        assertThat(attachment.getAttachmentType())
                 .isEqualTo(EvaluationResultsAttachmentType.ROC_CURVE_IMAGE);
-        assertThat(capturedData.getFilePath())
+        assertThat(attachment.getFilePath())
                 .isEqualTo(String.format(
                         EXPERIMENT_RESULTS_ATTACHMENT_PATH_FORMAT,
                         experiment.getRequestId(),
@@ -119,8 +120,64 @@ class ExperimentResultsAttachmentUploaderTest extends AbstractJpaTest {
                 file,
                 EvaluationResultsAttachmentType.ROC_CURVE_IMAGE
         )).isInstanceOf(EntityNotFoundException.class);
+    }
 
-        verifyNoInteractions(evaluationResultsAttachmentService);
+    @Test
+    void testGetAttachmentStatusWhenAttachmentExists() {
+        var experimentResultsEntity = saveExperimentResultsEntity();
+        String key = String.format(
+                EXPERIMENT_RESULTS_KEY_FORMAT,
+                experimentResultsEntity.getExperiment().getRequestId(),
+                experimentResultsEntity.getId()
+        );
+        LocalDateTime now = LocalDateTime.now();
+        EvaluationResultsAttachmentEntity attachmentEntity =
+                createAttachmentEntity(key, experimentResultsEntity, now);
+        evaluationResultsAttachmentRepository.save(attachmentEntity);
+
+        EvaluationResultsAttachmentStatusDto statusDto = attachmentUploader.getAttachmentStatus(
+                experimentResultsEntity.getId(),
+                EvaluationResultsAttachmentType.ROC_CURVE_IMAGE
+        );
+
+        assertThat(statusDto).isNotNull();
+        assertThat(statusDto.isExists()).isTrue();
+        assertThat(statusDto.getUpdated()).isNotNull();
+    }
+
+    @Test
+    void testGetAttachmentStatusWhenAttachmentNotFound() {
+        var experimentResultsEntity = saveExperimentResultsEntity();
+
+        EvaluationResultsAttachmentStatusDto statusDto = attachmentUploader.getAttachmentStatus(
+                experimentResultsEntity.getId(),
+                EvaluationResultsAttachmentType.ROC_CURVE_IMAGE
+        );
+
+        assertThat(statusDto).isNotNull();
+        assertThat(statusDto.isExists()).isFalse();
+        assertThat(statusDto.getUpdated()).isNull();
+    }
+
+    @Test
+    void testGetAttachmentStatusWhenEvaluationLogNotFound() {
+        assertThatThrownBy(() -> attachmentUploader.getAttachmentStatus(
+                NON_EXISTENT_MODEL_ID,
+                EvaluationResultsAttachmentType.ROC_CURVE_IMAGE
+        )).isInstanceOf(EntityNotFoundException.class);
+    }
+
+    private EvaluationResultsAttachmentEntity createAttachmentEntity(String expectedKey,
+                                                                     ExperimentResultsEntity experimentResultsEntity,
+                                                                     LocalDateTime now) {
+        EvaluationResultsAttachmentEntity attachmentEntity = new EvaluationResultsAttachmentEntity();
+        attachmentEntity.setKey(expectedKey);
+        attachmentEntity.setAttachmentType(EvaluationResultsAttachmentType.ROC_CURVE_IMAGE);
+        attachmentEntity.setFilePath(
+                String.format(EXPECTED_ATTACHMENT_FILE_NAME_FORMAT, experimentResultsEntity.getId()));
+        attachmentEntity.setCreatedDate(now);
+        attachmentEntity.setUpdatedDate(now);
+        return attachmentEntity;
     }
 
     private ExperimentResultsEntity saveExperimentResultsEntity() {

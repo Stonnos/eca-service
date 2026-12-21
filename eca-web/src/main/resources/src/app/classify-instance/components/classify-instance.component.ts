@@ -15,6 +15,10 @@ import { MessageService } from 'primeng/api';
 })
 export class ClassifyInstanceComponent implements OnInit {
 
+  private static readonly DAYS_IN_YEAR = 365;
+  private static readonly MS_IN_DAY = 24 * 60 * 60 * 1000;
+  private static readonly MAX_RANDOM_NUMBER = 100;
+
   @Input()
   public modelId: number;
 
@@ -72,6 +76,33 @@ export class ClassifyInstanceComponent implements OnInit {
       }
     }
     return messages;
+  }
+
+  public generateRandomExample(): void {
+    this.classifyInstanceResultDto = null;
+    this.submitted = false;
+    this.attributeMetaInfoModels.forEach((attr: AttributeMetaInfoModel) => {
+      attr.currentValue = this.generateRandomAttributeValue(attr);
+    });
+  }
+
+  private generateRandomAttributeValue(attr: AttributeMetaInfoModel): any {
+    switch (attr.type.value) {
+      case 'NOMINAL':
+        if (attr.values && attr.values.length > 0) {
+          const randomIndex = Math.floor(Math.random() * attr.values.length);
+          return attr.values[randomIndex].value;
+        }
+        return null;
+      case 'DATE':
+        // Generate random date within the last 365 days
+        const yearInMs = ClassifyInstanceComponent.DAYS_IN_YEAR * ClassifyInstanceComponent.MS_IN_DAY;
+        return new Date(Date.now() - Math.floor(Math.random() * yearInMs));
+      case 'NUMERIC':
+      default:
+        // Generate random numeric value in range [0, 100] rounded to 2 decimal places
+        return Math.round(Math.random() * ClassifyInstanceComponent.MAX_RANDOM_NUMBER * 100) / 100;
+    }
   }
 
   private transformValue(attributeMetaInfoModel: AttributeMetaInfoModel): number {

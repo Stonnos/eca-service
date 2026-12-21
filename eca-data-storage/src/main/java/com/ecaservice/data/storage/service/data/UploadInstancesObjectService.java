@@ -2,20 +2,19 @@ package com.ecaservice.data.storage.service.data;
 
 import com.ecaservice.common.web.error.WebClientErrorHandler;
 import com.ecaservice.common.web.exception.InternalServiceUnavailableException;
-import com.ecaservice.common.web.multipart.ByteArrayMultipartFile;
 import com.ecaservice.data.loader.dto.DataLoaderApiErrorCode;
 import com.ecaservice.data.loader.dto.UploadInstancesResponseDto;
 import com.ecaservice.data.storage.exception.DataLoaderBadRequestException;
 import com.ecaservice.data.storage.exception.DataLoaderException;
 import com.ecaservice.data.storage.service.api.DataLoaderApiClient;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import eca.data.file.model.InstancesModel;
 import feign.FeignException;
 import feign.RetryableException;
+import io.micrometer.tracing.annotation.NewSpan;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import io.micrometer.tracing.annotation.NewSpan;
 import org.springframework.stereotype.Service;
+
+import java.nio.file.Path;
 
 /**
  * Upload instances object service.
@@ -28,24 +27,20 @@ import org.springframework.stereotype.Service;
 public class UploadInstancesObjectService {
 
     private final DataLoaderApiClient dataLoaderApiClient;
-    private final ObjectMapper objectMapper;
     private final WebClientErrorHandler webClientErrorHandler = new WebClientErrorHandler();
 
     /**
      * Upload instances to central data storage.
      *
      * @param instancesUuid  - instances uuid
-     * @param instancesModel - instances bytes array
+     * @param instancesFile - instances file
      * @return upload instances response
      */
     @NewSpan
-    public UploadInstancesResponseDto uploadInstances(String instancesUuid, InstancesModel instancesModel) {
+    public UploadInstancesResponseDto uploadInstances(String instancesUuid, Path instancesFile) {
         try {
             log.info("Starting to upload instances [{}] to central data storage", instancesUuid);
-            String instancesFilename = String.format("instances-%s.json", instancesUuid);
-            byte[] instancesBytes = objectMapper.writeValueAsBytes(instancesModel);
-            var multipartFile = new ByteArrayMultipartFile(instancesFilename, instancesFilename, instancesBytes);
-            var uploadInstancesResponseDto = dataLoaderApiClient.uploadInstances(multipartFile);
+            var uploadInstancesResponseDto = dataLoaderApiClient.uploadInstances(instancesFile.toFile());
             log.info("Instances [{}] has been uploaded to central data storage", uploadInstancesResponseDto.getUuid());
             return uploadInstancesResponseDto;
         } catch (FeignException.ServiceUnavailable | RetryableException ex) {

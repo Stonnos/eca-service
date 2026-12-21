@@ -1,7 +1,6 @@
 package com.ecaservice.data.loader.validation;
 
 import com.ecaservice.data.loader.exception.InvalidTrainDataFormatException;
-import eca.data.file.model.InstancesModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,10 +20,10 @@ public class InstancesValidationService {
     /**
      * Validates instances model.
      *
-     * @param instancesModel - instances model
+     * @param validationContext - validation context
      * @throws InvalidTrainDataFormatException in case if train data has invalid format
      */
-    public void validate(InstancesModel instancesModel) {
-        instancesValidators.forEach(instancesValidator -> instancesValidator.validate(instancesModel));
+    public void validate(InstancesValidationContext validationContext) {
+        instancesValidators.forEach(instancesValidator -> instancesValidator.validate(validationContext));
     }
 }
