@@ -1,7 +1,6 @@
 package com.ecaservice.data.loader.validation;
 
 import com.ecaservice.data.loader.exception.InvalidTrainDataFormatException;
-import eca.data.file.model.InstancesModel;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -19,17 +18,14 @@ import static com.ecaservice.data.loader.validation.InstancesValidatorOrders.MET
 public class InstancesMetaDataValidator implements InstancesValidator {
 
     @Override
-    public void validate(InstancesModel instancesModel) {
-        if (StringUtils.isEmpty(instancesModel.getRelationName())) {
+    public void validate(InstancesValidationContext validationContext) {
+        if (StringUtils.isEmpty(validationContext.getRelationName())) {
             throw new InvalidTrainDataFormatException("Got empty relation name");
         }
-        if (CollectionUtils.isEmpty(instancesModel.getAttributes())) {
+        if (CollectionUtils.isEmpty(validationContext.getAttributes())) {
             throw new InvalidTrainDataFormatException("Got empty attributes list");
         }
-        if (CollectionUtils.isEmpty(instancesModel.getInstances())) {
-            throw new InvalidTrainDataFormatException("Got empty data list");
-        }
-        if (StringUtils.isEmpty(instancesModel.getClassName())) {
+        if (StringUtils.isEmpty(validationContext.getClassName())) {
             throw new InvalidTrainDataFormatException("Got empty class name");
         }
     }

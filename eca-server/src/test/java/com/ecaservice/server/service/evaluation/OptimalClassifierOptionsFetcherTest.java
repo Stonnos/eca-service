@@ -98,6 +98,8 @@ class OptimalClassifierOptionsFetcherTest extends AbstractJpaTest {
     @MockBean
     private ObjectStorageService objectStorageService;
     @MockBean
+    private ClassifierModelObjectSaver classifierModelObjectSaver;
+    @MockBean
     private InstancesMetaDataService instancesMetaDataService;
     @MockBean
     private InstancesLoaderService instancesLoaderService;

@@ -34,6 +34,7 @@
                               required
                               name="{{ attributeInfo.name }}"
                               #field="ngModel"
+                              [dateFormat]="'yy-mm-dd'"
                               [showButtonBar]="true"
                               [showTime]="true"
                               [showSeconds]="true"
@@ -70,7 +71,7 @@
           </div>
 
           <div class="ui-g-12 mt-2">
-            <div class="ui-g-6">
+            <div class="ui-g-4">
               <button
                 pButton
                 type="submit"
@@ -85,7 +86,17 @@
                 </p-progressSpinner>
               </button>
             </div>
-            <div class="ui-g-6">
+            <div class="ui-g-4">
+              <button
+                pButton
+                type="button"
+                [disabled]="loading"
+                label="Сгенерировать пример"
+                (click)="generateRandomExample()"
+                class="classify-button w-100 ml-2">
+              </button>
+            </div>
+            <div class="ui-g-4">
               <button
                 pButton
                 type="button"

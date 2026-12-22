@@ -7,7 +7,6 @@ import com.ecaservice.data.loader.dto.UploadInstancesResponseDto;
 import com.ecaservice.data.storage.exception.DataLoaderBadRequestException;
 import com.ecaservice.data.storage.service.api.DataLoaderApiClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eca.data.file.model.InstancesModel;
 import feign.FeignException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.UUID;
 
-import static com.ecaservice.data.storage.TestHelperUtils.loadInstancesModel;
+import static com.ecaservice.data.storage.TestHelperUtils.getInstancesPath;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,21 +46,21 @@ class UploadInstancesObjectServiceTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    private InstancesModel instancesModel;
+    private Path path;
 
     @BeforeEach
     void init() throws IOException {
-        instancesModel = loadInstancesModel();
+        path = getInstancesPath();
     }
 
     @Test
     void testLoadInstances() throws IOException {
-        var instancesModel = loadInstancesModel();
+        var instancesPath = getInstancesPath();
         UploadInstancesResponseDto uploadInstancesResponseDto = new UploadInstancesResponseDto();
         uploadInstancesResponseDto.setUuid(UUID.randomUUID().toString());
-        when(dataLoaderApiClient.uploadInstances(any(MultipartFile.class))).thenReturn(uploadInstancesResponseDto);
+        when(dataLoaderApiClient.uploadInstances(any(File.class))).thenReturn(uploadInstancesResponseDto);
         var actualResponse =
-                uploadInstancesObjectService.uploadInstances(UUID.randomUUID().toString(), instancesModel);
+                uploadInstancesObjectService.uploadInstances(UUID.randomUUID().toString(), instancesPath);
         assertThat(actualResponse).isNotNull();
         assertThat(actualResponse.getUuid()).isNotNull();
     }
@@ -68,9 +68,9 @@ class UploadInstancesObjectServiceTest {
     @Test
     void testUploadInstancesWithServiceUnavailableError() {
         FeignException.ServiceUnavailable serviceUnavailable = mock(FeignException.ServiceUnavailable.class);
-        when(dataLoaderApiClient.uploadInstances(any(MultipartFile.class))).thenThrow(serviceUnavailable);
+        when(dataLoaderApiClient.uploadInstances(any(File.class))).thenThrow(serviceUnavailable);
         assertThrows(InternalServiceUnavailableException.class,
-                () -> uploadInstancesObjectService.uploadInstances(UUID.randomUUID().toString(), instancesModel));
+                () -> uploadInstancesObjectService.uploadInstances(UUID.randomUUID().toString(), path));
     }
 
     @Test
@@ -80,8 +80,8 @@ class UploadInstancesObjectServiceTest {
         validationError.setCode(DataLoaderApiErrorCode.DATA_NOT_FOUND.getCode());
         when(badRequestEx.contentUTF8())
                 .thenReturn(objectMapper.writeValueAsString(Collections.singletonList(validationError)));
-        when(dataLoaderApiClient.uploadInstances(any(MultipartFile.class))).thenThrow(badRequestEx);
+        when(dataLoaderApiClient.uploadInstances(any(File.class))).thenThrow(badRequestEx);
         assertThrows(DataLoaderBadRequestException.class,
-                () -> uploadInstancesObjectService.uploadInstances(UUID.randomUUID().toString(), instancesModel));
+                () -> uploadInstancesObjectService.uploadInstances(UUID.randomUUID().toString(), path));
     }
 }

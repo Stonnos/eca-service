@@ -63,7 +63,7 @@ class EvaluationResultsAttachmentServiceTest extends AbstractJpaTest {
     }
 
     @Test
-    void testGetAttachment() {
+    void testGetAttachmentPayload() {
         var evaluationAttachmentData = EvaluationAttachmentData.builder()
                 .key(ATTACHMENT_KEY)
                 .attachmentType(EvaluationResultsAttachmentType.ROC_CURVE_IMAGE)
@@ -74,7 +74,7 @@ class EvaluationResultsAttachmentServiceTest extends AbstractJpaTest {
 
         when(minioStorageService.downloadObject(anyString())).thenReturn(new ByteArrayInputStream(new byte[0]));
 
-        byte[] content = evaluationResultsAttachmentService.getAttachment(evaluationAttachmentData.getKey(),
+        byte[] content = evaluationResultsAttachmentService.getAttachmentPayload(evaluationAttachmentData.getKey(),
                 evaluationAttachmentData.getAttachmentType());
         assertThat(content).isNotNull();
     }

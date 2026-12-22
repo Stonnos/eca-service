@@ -11,6 +11,7 @@ import com.ecaservice.data.storage.repository.AttributeRepository;
 import com.ecaservice.data.storage.repository.AttributeValueRepository;
 import com.ecaservice.data.storage.repository.InstancesRepository;
 import com.ecaservice.data.storage.service.impl.StorageServiceImpl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eca.data.db.InstancesExtractor;
 import eca.data.db.InstancesResultSetConverter;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,7 @@ import static org.mockito.Mockito.when;
  * @author Roman Batygin
  */
 @Import({StorageServiceImpl.class, InstancesService.class, InstancesBatchService.class,
-        StorageTestConfiguration.class, AttributeService.class,
+        StorageTestConfiguration.class, AttributeService.class, ObjectMapper.class,
         AttributeMapperImpl.class, SearchQueryCreator.class, InstancesTransformer.class, InstancesMapperImpl.class,
         InstancesResultSetConverter.class, InstancesExtractor.class, AttributesScatterPlotService.class})
 class AttributesScatterPlotServiceTest extends AbstractJpaTest {

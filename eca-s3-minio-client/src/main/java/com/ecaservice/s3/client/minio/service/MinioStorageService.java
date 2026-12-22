@@ -21,6 +21,7 @@ import org.springframework.util.StopWatch;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.InputStream;
+import java.util.Optional;
 
 import static com.ecaservice.s3.client.minio.metrics.MetricConstants.OBJECT_REQUEST_METRIC;
 
@@ -58,7 +59,7 @@ public class MinioStorageService {
             var stopWatch = new StopWatch();
             stopWatch.start();
             @Cleanup var inputStream = uploadObject.getInputStream().get();
-            long contentLength = inputStream.available();
+            long contentLength = Optional.ofNullable(uploadObject.getSize()).orElse((long) inputStream.available());
             log.info("Object [{}] size is {} bytes", uploadObject.getObjectPath(), contentLength);
             minioStorageMetricsService.trackObjectSizeBytes(contentLength);
             var putObjectArgs = PutObjectArgs.builder()

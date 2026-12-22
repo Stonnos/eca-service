@@ -368,11 +368,11 @@ a|
 |*eca_server_evaluation_request_total*
 |Счетчик заявок на построение моделей классификаторов
 a|
-`eca_server_evaluation_request_total{application="eca-server",error="INTERNAL_SERVER_ERROR"}`
+`eca_server_evaluation_request_total{application="eca-server"}`
 |*eca_server_experiment_request_total*
 |Счетчик заявок на построение эксперимента
 a|
-`eca_server_experiment_request_total{application="eca-server",error="INTERNAL_SERVER_ERROR"}`
+`eca_server_experiment_request_total{application="eca-server"}`
 |===
 
 == 3. Метрики Feign http клиента

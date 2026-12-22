@@ -50,7 +50,7 @@ eca-load-tests:
   durationSeconds: 60
   numThreads: 10
   workerThreadTimeOutInSeconds: 180
-  requestTimeoutInSeconds: 180
+  requestTimeoutInSeconds: 600
   numFolds: 10
   numTests: 1
   seed: 1

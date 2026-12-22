@@ -7,24 +7,16 @@ import com.ecaservice.server.model.entity.EvaluationResultsAttachmentType;
 import com.ecaservice.server.repository.EvaluationLogRepository;
 import com.ecaservice.server.service.EvaluationResultsAttachmentService;
 import com.ecaservice.server.service.EvaluationResultsAttachmentUploader;
-import com.ecaservice.server.service.ModelProvider;
-import com.ecaservice.server.service.RocCurveDataProvider;
-import com.ecaservice.server.service.RocCurveHelper;
-import com.ecaservice.web.dto.model.RocCurveDataDto;
-import eca.core.model.ClassificationModel;
+import com.ecaservice.web.dto.model.EvaluationResultsAttachmentStatusDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.util.Assert;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
 import static com.ecaservice.server.util.EvaluationResultsAttachmentKeys.EVALUATION_KEY_FORMAT;
 import static com.ecaservice.server.util.S3ObjectPaths.EVALUATION_RESULTS_ATTACHMENT_PATH_FORMAT;
-import static com.ecaservice.server.util.ValidationUtils.checkClassIndex;
-import static com.ecaservice.server.util.ValidationUtils.checkFinishedRequestStatus;
-import static com.ecaservice.server.util.ValidationUtils.checkModelNotDeleted;
 
 /**
  * Evaluation results attachment uploader.
@@ -59,5 +51,24 @@ public class SimpleEvaluationResultsAttachmentUploader implements EvaluationResu
         evaluationResultsAttachmentService.saveAttachment(file, evaluationAttachmentData);
         log.info("Evaluation results attachment [{}], type [{}]  has been uploaded for evaluation log [{}]",
                 file.getOriginalFilename(), attachmentType, modelId);
+    }
+
+    @Override
+    public EvaluationResultsAttachmentStatusDto getAttachmentStatus(Long modelId,
+                                                                    EvaluationResultsAttachmentType attachmentType) {
+        log.info("Gets evaluation results attachment status, type [{}] for evaluation log [{}]", attachmentType,
+                modelId);
+        EvaluationLog evaluationLog = evaluationLogRepository.findById(modelId)
+                .orElseThrow(() -> new EntityNotFoundException(EvaluationLog.class, modelId));
+        String key = String.format(EVALUATION_KEY_FORMAT, evaluationLog.getRequestId());
+        var attachment = evaluationResultsAttachmentService.findAttachment(key, attachmentType);
+        var evaluationResultsAttachmentStatusDto = new EvaluationResultsAttachmentStatusDto();
+        if (attachment != null) {
+            evaluationResultsAttachmentStatusDto.setExists(true);
+            evaluationResultsAttachmentStatusDto.setUpdated(attachment.getUpdatedDate());
+        }
+        log.info("Evaluation results attachment status, type [{}] has been fetched for evaluation log [{}]: {}",
+                attachmentType, modelId, evaluationResultsAttachmentStatusDto);
+        return evaluationResultsAttachmentStatusDto;
     }
 }

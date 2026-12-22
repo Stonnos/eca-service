@@ -19,6 +19,7 @@ import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.CollectionUtils;
 import weka.classifiers.AbstractClassifier;
+import weka.core.Instances;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -230,5 +231,16 @@ public class Utils {
         return Optional.ofNullable(values.get(key))
                 .map(valueClass::cast)
                 .orElse(null);
+    }
+
+    /**
+     * Calculates the total dimension (number of elements) of the given dataset
+     * by multiplying the number of instances by the number of attributes.
+     *
+     * @param instances - the dataset (Weka {@link Instances} object) to evaluate
+     * @return the total number of attribute values across all instances
+     */
+    public static int getInstancesDimension(Instances instances) {
+        return instances.numInstances() * instances.numAttributes();
     }
 }

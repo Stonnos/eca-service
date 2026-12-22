@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import {
-  RocCurveDataDto, RocCurvePointDto
+  RocCurveDataDto, RocCurvePointDto, EvaluationResultsAttachmentStatusDto
 } from "../../../../../../../target/generated-sources/typescript/eca-web-dto";
 import { RocCurveService } from '../services/roc-curve.service';
 import { MessageService, SelectItem } from 'primeng/api';
@@ -38,6 +38,7 @@ export class RocCurveChartComponent implements OnInit {
 
   public loading: boolean = false;
   public rocCurveDataDto: RocCurveDataDto;
+  public attachmentStatusDto: EvaluationResultsAttachmentStatusDto;
 
   private colors = [
     "#3366CC", "#DC3912", "#FF9900", "#109618", "#990099", "#3B3EAC", "#0099C6",
@@ -51,6 +52,7 @@ export class RocCurveChartComponent implements OnInit {
   public ngOnInit(): void {
     this.initPlugins();
     this.initBarOptions();
+    this.getEvaluationResultsAttachmentStatus();
     this.updateRocCurveData();
   }
 
@@ -65,7 +67,7 @@ export class RocCurveChartComponent implements OnInit {
   public saveImage(): void {
     const file = this.createRocImageFile();
     this.loading = true;
-    this.uploadEvaluationResultsAttachmentService.uploadEvaluationResultsAttachmentService(this.modelId, file, EvaluationResultsAttachmentType.ROC_CURVE_IMAGE)
+    this.uploadEvaluationResultsAttachmentService.uploadEvaluationResultsAttachment(this.modelId, file, EvaluationResultsAttachmentType.ROC_CURVE_IMAGE)
       .pipe(
         finalize(() => {
           this.loading = false;
@@ -73,6 +75,7 @@ export class RocCurveChartComponent implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.getEvaluationResultsAttachmentStatus();
           this.messageService.add({ severity: 'success', summary: 'Изображение ROC - кривой успешно сохранено для отчета', detail: '' });
         },
         error: (error) => {
@@ -161,6 +164,18 @@ export class RocCurveChartComponent implements OnInit {
               }
             ]
           };
+        },
+        error: (error) => {
+          this.messageService.add({ severity: 'error', summary: 'Ошибка', detail: error.message });
+        }
+      });
+  }
+
+  private getEvaluationResultsAttachmentStatus(): void {
+    this.uploadEvaluationResultsAttachmentService.getEvaluationResultsAttachmentStatus(this.modelId, EvaluationResultsAttachmentType.ROC_CURVE_IMAGE)
+      .subscribe({
+        next: (attachmentStatusDto: EvaluationResultsAttachmentStatusDto) => {
+          this.attachmentStatusDto = attachmentStatusDto;
         },
         error: (error) => {
           this.messageService.add({ severity: 'error', summary: 'Ошибка', detail: error.message });

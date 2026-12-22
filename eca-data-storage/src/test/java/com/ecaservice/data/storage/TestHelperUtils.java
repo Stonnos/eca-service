@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.UUID;
@@ -73,6 +74,18 @@ public class TestHelperUtils {
         ClassLoader classLoader = ClassLoader.getSystemClassLoader();
         @Cleanup InputStream inputStream = classLoader.getResourceAsStream(CREDIT_JSON);
         return OBJECT_MAPPER.readValue(inputStream, InstancesModel.class);
+    }
+
+    /**
+     * Gets instances path.
+     *
+     * @return instances path
+     */
+    @SneakyThrows
+    public static Path getInstancesPath() {
+        ClassLoader classLoader = ClassLoader.getSystemClassLoader();
+        var resource = classLoader.getResource(CREDIT_JSON);
+        return Path.of(resource.toURI());
     }
 
     /**

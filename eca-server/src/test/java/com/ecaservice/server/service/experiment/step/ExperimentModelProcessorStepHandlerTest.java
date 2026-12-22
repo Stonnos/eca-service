@@ -2,6 +2,7 @@ package com.ecaservice.server.service.experiment.step;
 
 import com.ecaservice.s3.client.minio.exception.ObjectStorageException;
 import com.ecaservice.server.TestHelperUtils;
+import com.ecaservice.server.config.AppProperties;
 import com.ecaservice.server.config.ExperimentConfig;
 import com.ecaservice.server.mapping.ExperimentProgressMapperImpl;
 import com.ecaservice.server.model.CancelableTask;
@@ -36,7 +37,7 @@ import static org.mockito.Mockito.when;
  * @author Roman Batygin
  */
 @Import({ExperimentConfig.class, ExperimentStepService.class, ExperimentProgressService.class,
-        ExperimentProgressMapperImpl.class})
+        ExperimentProgressMapperImpl.class, AppProperties.class})
 class ExperimentModelProcessorStepHandlerTest extends AbstractStepHandlerTest {
 
     private static final int FULL_PROGRESS = 100;
@@ -48,6 +49,8 @@ class ExperimentModelProcessorStepHandlerTest extends AbstractStepHandlerTest {
     @Mock
     private ExperimentModelLocalStorage experimentModelLocalStorage;
 
+    @Autowired
+    private AppProperties appProperties;
     @Autowired
     private ExperimentConfig experimentConfig;
     @Autowired
@@ -67,7 +70,7 @@ class ExperimentModelProcessorStepHandlerTest extends AbstractStepHandlerTest {
         data = TestHelperUtils.loadInstances();
         var executorService = Executors.newCachedThreadPool();
         experimentModelProcessorStepHandler =
-                new ExperimentModelProcessorStepHandler(experimentConfig, instancesLoaderService,
+                new ExperimentModelProcessorStepHandler(appProperties, experimentConfig, instancesLoaderService,
                         experimentProcessorService, executorService, experimentStepService, experimentModelLocalStorage,
                         experimentProgressService, experimentRepository);
     }

@@ -8,6 +8,7 @@ import {
   RocCurveDataDto,
   ClassifyInstanceResultDto,
   ClassifyInstanceRequestDto,
+  EvaluationResultsAttachmentStatusDto,
   PageRequestDto, RequestStatusStatisticsDto, S3ContentResponseDto
 } from "../../../../../../../target/generated-sources/typescript/eca-web-dto";
 import { Observable } from "rxjs/internal/Observable";
@@ -23,6 +24,7 @@ import { RocCurveService } from '../../common/services/roc-curve.service';
 import { ClassifyInstanceService } from '../../common/services/classify-instance.service';
 import { EvaluationResultsAttachmentType } from '../../common/model/evaluation-results-attachment-type.enum';
 import { UploadEvaluationResultsAttachmentService } from '../../common/services/upload-evaluation-results-attachment.service';
+import { TimeSeriesStatisticsFilter } from '../../common/model/time-series-statistics.model';
 
 @Injectable()
 export class ClassifiersService implements RocCurveService, ClassifyInstanceService, UploadEvaluationResultsAttachmentService {
@@ -74,6 +76,14 @@ export class ClassifiersService implements RocCurveService, ClassifyInstanceServ
     let params = new HttpParams().set('createdDateFrom', createdDateFrom).set('createdDateTo', createdDateTo);
     const options = { headers: headers, params: params };
     return this.http.get<ChartDto>(this.serviceUrl + '/classifiers-statistics', options);
+  }
+
+  public getClassifiersTimeSeriesStatistics(filter: TimeSeriesStatisticsFilter): Observable<ChartDto> {
+    const headers = new HttpHeaders({
+      'Content-type': 'application/json; charset=utf-8'
+    });
+    const options = { headers: headers };
+    return this.http.post<ChartDto>(this.serviceUrl + '/classifiers-statistics/time-series', filter, options);
   }
 
   public getModelContentUrl(id: number): Observable<S3ContentResponseDto> {
@@ -135,11 +145,22 @@ export class ClassifiersService implements RocCurveService, ClassifyInstanceServ
       });
   }
 
-  public uploadEvaluationResultsAttachmentService(modelId: number, file: File, attachmentType: EvaluationResultsAttachmentType): Observable<any> {
+  public uploadEvaluationResultsAttachment(modelId: number, file: File, attachmentType: EvaluationResultsAttachmentType): Observable<any> {
     const formData = new FormData();
     formData.append('id', modelId.toString());
     formData.append('attachmentFile', file, file.name);
     formData.append('attachmentType', attachmentType.toString());
     return this.http.post<any>(this.serviceUrl + '/upload-evaluation-results-attachment', formData);
+  }
+
+  public getEvaluationResultsAttachmentStatus(modelId: number, attachmentType: EvaluationResultsAttachmentType): Observable<EvaluationResultsAttachmentStatusDto> {
+    const headers = new HttpHeaders({
+      'Content-type': 'application/json; charset=utf-8'
+    });
+    let params = new HttpParams()
+      .set('modelId', modelId.toString())
+      .set('attachmentType', attachmentType.toString());
+    const options = { headers: headers, params: params };
+    return this.http.get<EvaluationResultsAttachmentStatusDto>(this.serviceUrl + '/evaluation-results-attachment-status', options);
   }
 }
