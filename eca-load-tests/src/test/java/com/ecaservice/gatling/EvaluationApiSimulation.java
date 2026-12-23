@@ -165,10 +165,11 @@ public class EvaluationApiSimulation extends Simulation {
             .acceptHeader("application/json")
             .contentTypeHeader("application/json")
             .authorizationHeader(session -> "Bearer " + accessToken)
-            .shareConnections();
+            .shareConnections()
+            .maxConnectionsPerHost(200);
 
-    // 1. Чтение списков и деталей: 190 сценариев/сек * 2 запроса = 380 RPS
-    private final ScenarioBuilder readLogsScenario = scenario("Read Evaluation Logs (380 RPS)")
+    // 1. Чтение списков и деталей: 75 сценариев/сек * 2 запроса = 150 RPS
+    private final ScenarioBuilder readLogsScenario = scenario("Read Evaluation Logs (150 RPS)")
             .feed(logIdFeeder)
             .exec(
                     http("POST /eca-server/evaluation/list")
@@ -187,8 +188,8 @@ public class EvaluationApiSimulation extends Simulation {
                             .check(status().is(200))
             );
 
-    // 2. Аналитика и временные ряды: 38 сценариев/сек * 3 запроса = 114 RPS
-    private final ScenarioBuilder statisticsScenario = scenario("Classifiers Statistics (114 RPS)")
+    // 2. Аналитика и временные ряды: 15 сценариев/сек * 3 запроса = 45 RPS
+    private final ScenarioBuilder statisticsScenario = scenario("Classifiers Statistics (45 RPS)")
             .feed(logIdFeeder)
             .exec(
                     http("GET /eca-server/evaluation/request-statuses-statistics")
@@ -215,8 +216,8 @@ public class EvaluationApiSimulation extends Simulation {
                                     """))
                             .check(status().is(200))
             );
-    // 3. ROC-кривая и Excel-отчеты: 3 сценария/сек * 2 запроса = 6 RPS
-    private final ScenarioBuilder reportsAndRocScenario = scenario("ROC Curve & XLSX Report (6 RPS)")
+    // 3. ROC-кривая: 5 RPS
+    private final ScenarioBuilder rocCurveScenario = scenario("ROC Curve (5 RPS)")
             .feed(logIdFeeder)
             .exec(
                     http("GET /eca-server/evaluation/roc-curve")
@@ -224,27 +225,32 @@ public class EvaluationApiSimulation extends Simulation {
                             .queryParam("evaluationLogId", "#{logId}")
                             .queryParam("classValueIndex", "0")
                             .check(status().is(200))
-            )
+            );
+    // 4. Редкий Excel-отчет: 1 запрос в 10 секунд (0.1 RPS)
+    private final ScenarioBuilder excelReportScenario = scenario("XLSX Report (1 req / 10s)")
+            .feed(logIdFeeder)
             .exec(
                     http("GET /eca-server/evaluation/results/report/{id}")
                             .get("/eca-server/evaluation/results/report/#{logId}")
                             .header("Accept", "application/octet-stream")
                             .check(status().is(200))
             );
-
     {
         setUp(
                 readLogsScenario.injectOpen(
-                        rampUsersPerSec(10).to(190).during(Duration.ofSeconds(RAMP_SECONDS)),
-                        constantUsersPerSec(190).during(Duration.ofSeconds(HOLD_SECONDS))
+                        rampUsersPerSec(5).to(75).during(Duration.ofSeconds(RAMP_SECONDS)),
+                        constantUsersPerSec(75).during(Duration.ofSeconds(HOLD_SECONDS))
                 ),
                 statisticsScenario.injectOpen(
-                        rampUsersPerSec(2).to(38).during(Duration.ofSeconds(RAMP_SECONDS)),
-                        constantUsersPerSec(38).during(Duration.ofSeconds(HOLD_SECONDS))
+                        rampUsersPerSec(1).to(15).during(Duration.ofSeconds(RAMP_SECONDS)),
+                        constantUsersPerSec(15).during(Duration.ofSeconds(HOLD_SECONDS))
                 ),
-                reportsAndRocScenario.injectOpen(
-                        rampUsersPerSec(1).to(3).during(Duration.ofSeconds(RAMP_SECONDS)),
-                        constantUsersPerSec(3).during(Duration.ofSeconds(HOLD_SECONDS))
+                rocCurveScenario.injectOpen(
+                        rampUsersPerSec(1).to(5).during(Duration.ofSeconds(RAMP_SECONDS)),
+                        constantUsersPerSec(5).during(Duration.ofSeconds(HOLD_SECONDS))
+                ),
+                excelReportScenario.injectOpen(
+                        constantUsersPerSec(0.1).during(Duration.ofSeconds(RAMP_SECONDS + HOLD_SECONDS))
                 )
         )
                 .protocols(httpProtocol)
