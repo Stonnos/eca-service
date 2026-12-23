@@ -15,11 +15,30 @@
     <properties>
         <jxls.version>2.14.0</jxls.version>
         <jxls-poi.version>2.14.0</jxls-poi.version>
+        <gatling.version>3.17.0</gatling.version>
+        <gatling-maven-plugin.version>4.23.0</gatling-maven-plugin.version>
         <sonar.coverage.exclusions>**/*.*</sonar.coverage.exclusions>
     </properties>
 
-    <dependencies>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>4.2.9.Final</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
+    <dependencies>
+        <dependency>
+            <groupId>io.gatling.highcharts</groupId>
+            <artifactId>gatling-charts-highcharts</artifactId>
+            <version>${gatling.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
@@ -157,12 +176,13 @@
             </plugin>
 
             <plugin>
-                <groupId>com.spotify</groupId>
-                <artifactId>dockerfile-maven-plugin</artifactId>
-                <version>${docker-maven-plugin.version}</version>
-                <inherited>false</inherited>
+                <groupId>io.gatling</groupId>
+                <artifactId>gatling-maven-plugin</artifactId>
+                <version>${gatling-maven-plugin.version}</version>
                 <configuration>
-                    <skip>true</skip>
+                    <jvmArgs>
+                        <jvmArg>-Dgatling.http.ssl.useOpenSsl=false</jvmArg>
+                    </jvmArgs>
                 </configuration>
             </plugin>
 
