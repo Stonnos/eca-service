@@ -63,7 +63,22 @@
 3. Страница с документацией swagger находится по адресу http://[host]:[port]/ eca-load-tests/swagger-ui.html, где host и port
 соответственно адрес машины и порт на котором развернуто приложение.
 
-## Нагрузочное тестирование (Load Testing)
+## Асинхронное нагрузочное тестирование ML-воркеров (RabbitMQ)
+
+Реализовано в `src/main/java/com/ecaservice/load/test/` (`TestExecutor`, `RabbitMessageListener`) как Spring Boot приложение для тестирования ресурсоемких операций обучения и кросс-валидации моделей Weka.
+
+### Принцип работы и архитектура
+* **Генерация тестовых данных:** При старте приложения `InstancesTestDataProvider` и `ClassifiersTestDataProvider` загружают из ресурсов наборы датасетов (ARFF) и конфигурации классификаторов (`ClassifierOptions`).
+* **Режимы подачи нагрузки (`TestExecutionModeVisitor`):**
+   * **По длительности (`visitDuration`):** пул потоков (`ThreadPoolTaskExecutor` на `numThreads` потоков) непрерывно отправляет задачи в течение заданного времени (`durationSeconds`) с регулируемой паузой (`waitTimeMillisBetweenRequests`).
+   * **По лимиту запросов (`visitRequestsLimit`):** через `LoadTestDataIterator` формируется и отправляется строго заданное количество задач (`numRequests`).
+* **Поток выполнения задачи:**
+   1. Загрузка обучающего датасета в хранилище через `DataLoaderService` и получение `dataUuid`.
+   2. Формирование `EvaluationRequest` и сохранение записи `EvaluationRequestEntity` в PostgreSQL со статусом `READY` и уникальным `correlationId`.
+   3. Публикация сообщения в очередь RabbitMQ (`TestWorkerService`).
+   4. Асинхронный прием ответа в `RabbitMessageListener` из очереди `${queue.replyToQueue}`, сопоставление по `correlationId`, проверка таймаутов (`EXCEEDED`) и фиксация итогового статуса (`COMPLETED` / `ERROR`) и времени завершения в БД для последующей выгрузки отчетов в Excel (`jxls`).
+
+## Нагрузочное тестирование REST API (Gatling)
 
 Нагрузочное тестирование REST API выполнено в отдельном Maven-модуле **`eca-load-tests`** с использованием **Gatling 3.17 (Java DSL)** и открытой модели нагрузки (`Open Workload Model`).
 
