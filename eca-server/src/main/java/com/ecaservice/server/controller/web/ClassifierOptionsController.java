@@ -240,7 +240,8 @@ public class ClassifierOptionsController {
             summary = "Adds new classifier options for specified configuration",
             security = @SecurityRequirement(name = ECA_AUTHENTICATION_SECURITY_SCHEME, scopes = SCOPE_WEB),
             requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = {
-                    @Content(examples = {
+                    @Content(schema = @Schema(implementation = ClassifierOptions.class),
+                            examples = {
                             @ExampleObject(
                                     name = "AddClassifierOptionsRequest",
                                     ref = "#/components/examples/AddClassifierOptionsRequest"

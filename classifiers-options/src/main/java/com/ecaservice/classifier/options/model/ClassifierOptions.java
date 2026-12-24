@@ -2,6 +2,7 @@ package com.ecaservice.classifier.options.model;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
@@ -10,6 +11,23 @@ import java.io.Serializable;
  *
  * @author Roman Batygin
  */
+@Schema(
+        description = "Classifier options",
+        discriminatorProperty = "type",
+        oneOf = {
+                DecisionTreeOptions.class,
+                LogisticOptions.class,
+                KNearestNeighboursOptions.class,
+                NeuralNetworkOptions.class,
+                J48Options.class,
+                StackingOptions.class,
+                RandomForestsOptions.class,
+                RandomNetworkOptions.class,
+                AdaBoostOptions.class,
+                HeterogeneousClassifierOptions.class,
+                ExtraTreesOptions.class
+        }
+)
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         property = "type")
