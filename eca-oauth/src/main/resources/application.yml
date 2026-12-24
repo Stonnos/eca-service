@@ -114,6 +114,8 @@ open-api:
       scopes: internal-api
 
 springdoc:
+  api-docs:
+    version: OPENAPI_3_0
   packages-to-exclude: org.springframework.security.oauth2.provider.endpoint
   swagger-ui:
     oauth:

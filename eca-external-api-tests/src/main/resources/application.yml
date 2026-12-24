@@ -69,6 +69,8 @@ open-api:
   projectVersion: @project.version@
 
 springdoc:
+  api-docs:
+    version: OPENAPI_3_0
   swagger-ui:
     disable-swagger-default-url: true
 

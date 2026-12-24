@@ -71,6 +71,8 @@ open-api:
       scopes: external-api
 
 springdoc:
+  api-docs:
+    version: OPENAPI_3_0
   swagger-ui:
     oauth:
       client-id: external-api
