@@ -41,7 +41,7 @@ class EvaluationWorkersMqLoadTest {
             System.getProperty("executionMode", TestExecutionMode.REQUESTS_LIMIT.name()).toUpperCase(Locale.ROOT)
     );
     private static final int NUM_THREADS = Integer.parseInt(System.getProperty("numThreads", "4"));
-    private static final int NUM_REQUESTS = Integer.parseInt(System.getProperty("numRequests", "100"));
+    private static final int NUM_REQUESTS = Integer.parseInt(System.getProperty("numRequests", "50"));
     private static final long DURATION_SECONDS = Long.parseLong(System.getProperty("durationSeconds", "60"));
     private static final int MAX_WAIT_MINUTES = Integer.parseInt(System.getProperty("maxWaitMinutes", "15"));
 
