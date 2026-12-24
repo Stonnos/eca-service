@@ -19,7 +19,9 @@ API provides operations with notifications
 |*oauth2*
 |Oauth2 authentication
 
+*Client credentials location:* __header__
 
+*Bearer format:* __Authorization: Bearer <access token>__
 a|
 
 *Flow*
