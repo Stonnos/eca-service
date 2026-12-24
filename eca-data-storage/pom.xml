@@ -23,7 +23,7 @@
             **/util/**/*,
             **/EcaDataStorageApplication.java
         </sonar.coverage.exclusions>
-        <feign-hc5.version>13.2.1</feign-hc5.version>
+        <feign-hc5.version>13.6.1</feign-hc5.version>
     </properties>
 
     <dependencies>
