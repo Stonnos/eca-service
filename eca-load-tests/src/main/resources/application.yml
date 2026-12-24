@@ -1,6 +1,14 @@
 spring:
   application:
     name: eca-load-tests
+  autoconfigure:
+    # Disable web security auto-configurations since this service has no incoming authentication,
+    # while keeping OAuth2 client beans (OAuth2AuthorizedClientManager) active for outgoing Feign calls.
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientWebSecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
   ## Datasource properties
   datasource:
     driver-class-name: org.postgresql.Driver
