@@ -49,7 +49,15 @@ public abstract class AbstractHeterogeneousClassifierOptions extends IterativeEn
     @Valid
     @NotEmpty
     @Size(min = VALUE_1, max = MAX_INDIVIDUAL_CLASSIFIERS)
-    @ArraySchema(schema = @Schema(description = "Individual classifiers options",
-            ref = "#/components/schemas/ClassifierOptions"))
+    @ArraySchema(
+            arraySchema = @Schema(description = "Individual classifiers options"),
+            schema = @Schema(oneOf = {
+                    DecisionTreeOptions.class,
+                    J48Options.class,
+                    KNearestNeighboursOptions.class,
+                    LogisticOptions.class,
+                    NeuralNetworkOptions.class
+            })
+    )
     private List<@NotNull ClassifierOptions> classifierOptions;
 }

@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
 import java.util.List;
 
 import static com.ecaservice.classifier.options.model.Constraints.MAX_INDIVIDUAL_CLASSIFIERS;
@@ -56,7 +57,16 @@ public class StackingOptions extends ClassifierOptions implements RandomizeOptio
     @Valid
     @NotEmpty
     @Size(min = VALUE_1, max = MAX_INDIVIDUAL_CLASSIFIERS)
-    @ArraySchema(schema = @Schema(description = "Individual classifiers options"))
+    @ArraySchema(
+            arraySchema = @Schema(description = "Individual classifiers options"),
+            schema = @Schema(oneOf = {
+                    DecisionTreeOptions.class,
+                    J48Options.class,
+                    KNearestNeighboursOptions.class,
+                    LogisticOptions.class,
+                    NeuralNetworkOptions.class
+            })
+    )
     private List<@NotNull ClassifierOptions> classifierOptions;
 
     /**
@@ -64,6 +74,15 @@ public class StackingOptions extends ClassifierOptions implements RandomizeOptio
      */
     @Valid
     @NotNull
-    @Schema(description = "Meta classifier options")
+    @Schema(
+            description = "Meta classifier options",
+            oneOf = {
+                    DecisionTreeOptions.class,
+                    J48Options.class,
+                    KNearestNeighboursOptions.class,
+                    LogisticOptions.class,
+                    NeuralNetworkOptions.class
+            }
+    )
     private ClassifierOptions metaClassifierOptions;
 }
