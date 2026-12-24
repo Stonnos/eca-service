@@ -8948,6 +8948,27 @@ __(double)__
 
 
 
+|*classifierOptions**
+|Individual classifiers options
+a|
+__array__
+<<<ClassifierOptions>>
+>
+
+
+
+
+
+
+
+
+*Min. items*: 1
+
+*Max. items*: 25
+
+
+
+
 |===
 === BackPropagationOptions
 :table-caption: Table
@@ -9627,6 +9648,27 @@ __(double)__
 
 
 
+
+
+
+
+|*classifierOptions**
+|Individual classifiers options
+a|
+__array__
+<<<ClassifierOptions>>
+>
+
+
+
+
+
+
+
+
+*Min. items*: 1
+
+*Max. items*: 25
 
 
 
