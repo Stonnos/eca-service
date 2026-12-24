@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <springProperty scope="local" name="loggingMode" source="logging.mode" defaultValue="text"/>
 
     <springProfile name="logging-json">
         <springProperty scope="context" name="application_name" source="spring.application.name"/>
