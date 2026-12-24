@@ -63,20 +63,63 @@
 3. Страница с документацией swagger находится по адресу http://[host]:[port]/ eca-load-tests/swagger-ui.html, где host и port
 соответственно адрес машины и порт на котором развернуто приложение.
 
-## Асинхронное нагрузочное тестирование ML-воркеров (RabbitMQ)
+Асинхронное нагрузочное тестирование ML-воркеров (RabbitMQ)
 
-Реализовано в `src/main/java/com/ecaservice/load/test/` (`TestExecutor`, `RabbitMessageListener`) как Spring Boot приложение для тестирования ресурсоемких операций обучения и кросс-валидации моделей Weka.
+Реализовано в `src/main/java/com/ecaservice/load/test/` (`TestExecutor`, `RabbitMessageListener`) как Spring Boot сервис для тестирования ресурсоемких операций обучения и кросс-валидации моделей Weka.
 
 ### Принцип работы и архитектура
 * **Генерация тестовых данных:** При старте приложения `InstancesTestDataProvider` и `ClassifiersTestDataProvider` загружают из ресурсов наборы датасетов (ARFF) и конфигурации классификаторов (`ClassifierOptions`).
-* **Режимы подачи нагрузки (`TestExecutionModeVisitor`):**
-   * **По длительности (`visitDuration`):** пул потоков (`ThreadPoolTaskExecutor` на `numThreads` потоков) непрерывно отправляет задачи в течение заданного времени (`durationSeconds`) с регулируемой паузой (`waitTimeMillisBetweenRequests`).
-   * **По лимиту запросов (`visitRequestsLimit`):** через `LoadTestDataIterator` формируется и отправляется строго заданное количество задач (`numRequests`).
+* **Режимы подачи нагрузки (`TestExecutionMode`):**
+   * **`DURATION`:** пул потоков (`ThreadPoolTaskExecutor` на `numThreads` потоков) непрерывно отправляет задачи в течение заданного времени (`durationSeconds`) с регулируемой паузой (`waitTimeMillisBetweenRequests`).
+   * **`REQUESTS_LIMIT`:** через `LoadTestDataIterator` формируется и отправляется строго заданное количество задач (`numRequests`).
 * **Поток выполнения задачи:**
    1. Загрузка обучающего датасета в хранилище через `DataLoaderService` и получение `dataUuid`.
    2. Формирование `EvaluationRequest` и сохранение записи `EvaluationRequestEntity` в PostgreSQL со статусом `READY` и уникальным `correlationId`.
    3. Публикация сообщения в очередь RabbitMQ (`TestWorkerService`).
    4. Асинхронный прием ответа в `RabbitMessageListener` из очереди `${queue.replyToQueue}`, сопоставление по `correlationId`, проверка таймаутов (`EXCEEDED`) и фиксация итогового статуса (`COMPLETED` / `ERROR`) и времени завершения в БД для последующей выгрузки отчетов в Excel (`jxls`).
+
+### Запуск MQ-теста через JUnit (`EvaluationWorkersMqLoadTest`)
+
+Для ручного запуска прогона и автоматической генерации итогового `.xlsx` отчета используется тест `src/test/java/com/ecaservice/load/mq/EvaluationWorkersMqLoadTest.java` (помечен `@Disabled`, чтобы не запускаться при обычной сборке `mvn test`).
+
+* **Быстрый запуск (по умолчанию: `REQUESTS_LIMIT`, 10 потоков, 5000 запросов):**
+  ```bash
+  mvn -pl eca-load-tests test -D runLoadTest=true -D test=EvaluationWorkersMqLoadTest -D numThreads=10 -D numRequests=5000
+  ```
+
+* **Запуск в режиме лимита запросов (`REQUESTS_LIMIT`):**
+  ```bash
+  mvn -pl eca-load-tests test \
+    -DrunLoadTest=true \
+    -Dtest=EvaluationWorkersMqLoadTest \
+    -DexecutionMode=REQUESTS_LIMIT \
+    -DnumThreads=10 \
+    -DnumRequests=5000 \
+    -DmaxWaitMinutes=15
+  ```
+
+* **Запуск в режиме по длительности (`DURATION`):**
+  ```bash
+  mvn -pl eca-load-tests test \
+    -DrunLoadTest=true \
+    -Dtest=EvaluationWorkersMqLoadTest \
+    -DexecutionMode=DURATION \
+    -DnumThreads=10 \
+    -DdurationSeconds=120 \
+    -DmaxWaitMinutes=15
+  ```
+
+После завершения прогона Excel-отчет сохраняется в `eca-load-tests/target/load-test-report-<testUuid>.xlsx`.
+
+### Параметры запуска MQ-теста (`-D`)
+
+| Параметр | Значение по умолчанию | Описание |
+| :--- | :--- | :--- |
+| `executionMode` | `REQUESTS_LIMIT` | Режим подачи нагрузки: `REQUESTS_LIMIT` (по числу запросов) или `DURATION` (по времени) |
+| `numThreads` | `4` | Количество параллельных потоков отправки задач в очередь RabbitMQ |
+| `numRequests` | `50` | Общее количество задач (используется при `executionMode=REQUESTS_LIMIT`) |
+| `durationSeconds` | `60` | Длительность генерации нагрузки в секундах (используется при `executionMode=DURATION`) |
+| `maxWaitMinutes` | `15` | Максимальное время ожидания обработки всех задач воркерами (в минутах) |
 
 ## Нагрузочное тестирование REST API (Gatling)
 
@@ -112,19 +155,23 @@
 
 ### Запуск тестов
 
-```bash
-mvn -pl eca-load-tests gatling:test \
-  -Dgatling.http.ssl.useOpenSsl=false \
-  -Dgatling.simulationClass=com.ecaservice.gatling.EvaluationApiSimulation \
-  -DbaseUrl=http://localhost:8080 \
-  -DoauthUrl=http://localhost:8080/eca-oauth/oauth2/token \
-  -DclientId=swagger \
-  -DclientSecret=swagger_secret \
-  -Dusername=admin \
-  -Dpassword=secret \
-  -DrampSeconds=30 \
-  -DholdSeconds=180
-```
+* **Быстрый запуск (с параметрами по умолчанию — ~200 RPS, 30s ramp + 180s hold):**
+  ```bash
+  mvn -pl eca-load-tests gatling:test -D gatling.http.ssl.useOpenSsl=false -D gatling.simulationClass=com.ecaservice.gatling.EvaluationApiSimulation
+  ```
+
+* **Запуск с переопределением окружения и профиля нагрузки:**
+  ```bash
+  mvn -pl eca-load-tests gatling:test \
+    -Dgatling.http.ssl.useOpenSsl=false \
+    -Dgatling.simulationClass=com.ecaservice.gatling.EvaluationApiSimulation \
+    -DbaseUrl=http://localhost:8080 \
+    -DoauthUrl=http://localhost:8080/eca-oauth/oauth2/token \
+    -Dusername=admin \
+    -Dpassword=secret \
+    -DrampSeconds=30 \
+    -DholdSeconds=180
+  ```
 
 После завершения теста интерактивный HTML-отчет сохраняется в `eca-load-tests/target/gatling/evaluationapisimulation-<timestamp>/index.html`.
 
