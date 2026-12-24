@@ -6756,11 +6756,13 @@ a|
 |===
 
 == Components
+
 === ValidationErrorDto
 :table-caption: Table
 .Validation error model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*fieldName*
 |Field name
@@ -6820,11 +6822,13 @@ __string__
 
 
 |===
+
 === UpdateClassifiersConfigurationDto
 :table-caption: Table
 .Update classifiers configuration model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id**
 |Configuration id
@@ -6868,11 +6872,13 @@ __string__
 
 
 |===
+
 === FilterRequestDto
 :table-caption: Table
 .Filter request model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*name**
 |Filter column name
@@ -6941,11 +6947,13 @@ __string__
 
 * RANGE
 |===
+
 === PageRequestDto
 :table-caption: Table
 .Page request model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*page**
 |Page number
@@ -7053,11 +7061,13 @@ __array__
 
 
 |===
+
 === SortFieldRequestDto
 :table-caption: Table
 .Sort field request model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*sortField**
 |Sort field
@@ -7098,11 +7108,13 @@ __boolean__
 
 
 |===
+
 === InstancesInfoDto
 :table-caption: Table
 .Classifier training data model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |ID
@@ -7269,11 +7281,13 @@ __string__
 
 
 |===
+
 === InstancesInfoPageDto
 :table-caption: Table
 .Instances info page dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*content*
 |-
@@ -7341,11 +7355,13 @@ __(int64)__
 
 
 |===
+
 === ChartDataDto
 :table-caption: Table
 .Chart data model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*name**
 |Chart item name
@@ -7408,11 +7424,13 @@ __(int64)__
 
 
 |===
+
 === ChartDto
 :table-caption: Table
 .Chart model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*total**
 |Total items
@@ -7458,11 +7476,13 @@ __array__
 
 
 |===
+
 === TimeSeriesStatisticsFilter
 :table-caption: Table
 .Time series statistics filter
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*period**
 |Predefined time period
@@ -7559,11 +7579,13 @@ __string__
 
 * MONTH
 |===
+
 === EnumDto
 :table-caption: Table
 .Enum dto model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*value**
 |Enum value
@@ -7604,11 +7626,13 @@ __string__
 
 
 |===
+
 === ExperimentDto
 :table-caption: Table
 .Experiment model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |ID
@@ -7948,11 +7972,13 @@ __number__
 
 
 |===
+
 === ExperimentsPageDto
 :table-caption: Table
 .Experiments page dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*content*
 |-
@@ -8020,11 +8046,13 @@ __(int64)__
 
 
 |===
+
 === CreateExperimentResultDto
 :table-caption: Table
 .Create experiment result model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id**
 |Experiment id
@@ -8068,11 +8096,13 @@ __string__
 
 
 |===
+
 === CreateExperimentRequestDto
 :table-caption: Table
 .Experiment request
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*instancesUuid**
 |Instances uuid
@@ -8156,11 +8186,13 @@ __string__
 
 * DECISION_TREE
 |===
+
 === ClassifyInstanceResultDto
 :table-caption: Table
 .Classify instance result model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*classIndex**
 |Class index
@@ -8221,11 +8253,13 @@ __number__
 
 
 |===
+
 === ClassifyInstanceRequestDto
 :table-caption: Table
 .Classify instance request model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*modelId**
 |Model id
@@ -8271,11 +8305,13 @@ __array__
 
 
 |===
+
 === ClassifyInstanceValueDto
 :table-caption: Table
 .Classify instance value model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*index**
 |Attribute index
@@ -8319,11 +8355,13 @@ __number__
 
 
 |===
+
 === CreateClassifierOptionsResultDto
 :table-caption: Table
 .Create classifier options model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id**
 |Classifier options id
@@ -8407,11 +8445,13 @@ __array__
 
 
 |===
+
 === ClassifierInfoDto
 :table-caption: Table
 .Classifier info model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*classifierName*
 |Classifier name
@@ -8492,11 +8532,13 @@ __array__
 
 
 |===
+
 === ClassifierOptionsDto
 :table-caption: Table
 .Classifier json input options model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |Options id
@@ -8637,11 +8679,13 @@ __array__
 
 
 |===
+
 === ClassifiersOptionsPageDto
 :table-caption: Table
 .Classifiers options page dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*content*
 |-
@@ -8709,11 +8753,13 @@ __(int64)__
 
 
 |===
+
 === InputOptionDto
 :table-caption: Table
 .Classifier input option model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*optionName*
 |Input option name
@@ -8775,11 +8821,13 @@ __array__
 
 
 |===
+
 === ActivationFunctionOptions
 :table-caption: Table
 .Activation function options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*activationFunctionType*
 |Activation function type
@@ -8836,11 +8884,13 @@ __(double)__
 
 
 |===
+
 === AdaBoostOptions
 :table-caption: Table
 .AdaBoost classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -8993,11 +9043,13 @@ __array__
 
 
 |===
+
 === BackPropagationOptions
 :table-caption: Table
 .Back propagation learning algorithm options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*learningRate*
 |Learning rate value
@@ -9044,11 +9096,13 @@ __(double)__
 
 
 |===
+
 === ClassifierOptions
 :table-caption: Table
 .Component ClassifierOptions
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -9072,6 +9126,7 @@ __string__
 |===
 
 *Subtypes (One of):*
+
 * <<AdaBoostOptions>>
 * <<DecisionTreeOptions>>
 * <<ExtraTreesOptions>>
@@ -9083,11 +9138,14 @@ __string__
 * <<RandomForestsOptions>>
 * <<RandomNetworkOptions>>
 * <<StackingOptions>>
+
+
 === DecisionTreeOptions
 :table-caption: Table
 .Decision tree classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -9326,11 +9384,13 @@ __(double)__
 
 
 |===
+
 === ExtraTreesOptions
 :table-caption: Table
 .Extra trees classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -9553,11 +9613,13 @@ __boolean__
 
 
 |===
+
 === HeterogeneousClassifierOptions
 :table-caption: Table
 .Heterogeneous classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -9795,11 +9857,13 @@ __boolean__
 
 
 |===
+
 === J48Options
 :table-caption: Table
 .J48 algorithm classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -9903,11 +9967,13 @@ __(int32)__
 
 
 |===
+
 === KNearestNeighboursOptions
 :table-caption: Table
 .K - nearest neighbours classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -10001,11 +10067,13 @@ __string__
 
 * CHEBYSHEV
 |===
+
 === LogisticOptions
 :table-caption: Table
 .Logistic regression classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -10068,11 +10136,13 @@ __boolean__
 
 
 |===
+
 === NeuralNetworkOptions
 :table-caption: Table
 .Neural network classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -10261,11 +10331,13 @@ a|
 
 
 |===
+
 === RandomForestsOptions
 :table-caption: Table
 .Random forests classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -10447,11 +10519,13 @@ __string__
 
 * CHAID
 |===
+
 === RandomNetworkOptions
 :table-caption: Table
 .Random networks classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -10602,11 +10676,13 @@ __boolean__
 
 
 |===
+
 === StackingOptions
 :table-caption: Table
 .Stacking classifier options
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*type**
 |-
@@ -10742,11 +10818,13 @@ a|
 
 
 |===
+
 === ClassifiersConfigurationDto
 :table-caption: Table
 .Classifiers configuration dto model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |Configuration id
@@ -10907,11 +10985,13 @@ __(int64)__
 
 
 |===
+
 === CreateClassifiersConfigurationDto
 :table-caption: Table
 .Create classifiers configuration model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*configurationName**
 |Configuration name
@@ -10933,11 +11013,13 @@ __string__
 
 
 |===
+
 === ClassifierConfigurationsPageDto
 :table-caption: Table
 .Classifier configurations page dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*content*
 |-
@@ -11005,11 +11087,13 @@ __(int64)__
 
 
 |===
+
 === ClassifiersConfigurationHistoryDto
 :table-caption: Table
 .Classifiers configuration history model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id**
 |ID
@@ -11110,11 +11194,13 @@ __string__
 
 
 |===
+
 === ClassifiersConfigurationHistoryPageDto
 :table-caption: Table
 .Classifiers configuration history page dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*content*
 |-
@@ -11182,11 +11268,13 @@ __(int64)__
 
 
 |===
+
 === EvaluationLogDto
 :table-caption: Table
 .Classifier evaluation log model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |ID
@@ -11526,11 +11614,13 @@ __number__
 
 
 |===
+
 === EvaluationLogsPageDto
 :table-caption: Table
 .Evaluation logs page dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*content*
 |-
@@ -11598,11 +11688,13 @@ __(int64)__
 
 
 |===
+
 === CreateEvaluationResponseDto
 :table-caption: Table
 .Create evaluation response model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id**
 |ID
@@ -11646,11 +11738,13 @@ __string__
 
 
 |===
+
 === CreateEvaluationRequestDto
 :table-caption: Table
 .Evaluation request
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*instancesUuid**
 |Instances uuid
@@ -11738,11 +11832,13 @@ a|
 
 
 |===
+
 === CreateOptimalEvaluationRequestDto
 :table-caption: Table
 .Optimal evaluation request
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*instancesUuid**
 |Instances uuid
@@ -11788,11 +11884,13 @@ __string__
 
 * CROSS_VALIDATION
 |===
+
 === AttributeMetaInfoDto
 :table-caption: Table
 .Attribute meta info model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*name*
 |Attribute name
@@ -11895,11 +11993,13 @@ __array__
 
 
 |===
+
 === AttributeValueMetaInfoDto
 :table-caption: Table
 .Attribute value meta info model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*index*
 |Attribute value index
@@ -11943,11 +12043,13 @@ __string__
 
 
 |===
+
 === S3ContentResponseDto
 :table-caption: Table
 .S3 content response
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*contentUrl*
 |Content url
@@ -11969,11 +12071,13 @@ __string__
 
 
 |===
+
 === InstancesInfoDetailsDto
 :table-caption: Table
 .Instances info details model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |ID
@@ -12161,11 +12265,13 @@ __array__
 
 
 |===
+
 === FilterDictionaryDto
 :table-caption: Table
 .Filter dictionary model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*name*
 |Filter dictionary name
@@ -12208,11 +12314,13 @@ __array__
 
 
 |===
+
 === FilterDictionaryValueDto
 :table-caption: Table
 .Filter dictionary value model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*label*
 |Filter dictionary field label
@@ -12253,11 +12361,13 @@ __string__
 
 
 |===
+
 === FilterFieldDto
 :table-caption: Table
 .Filter field model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*fieldName*
 |Field name
@@ -12390,11 +12500,13 @@ a|
 
 
 |===
+
 === RocCurveDataDto
 :table-caption: Table
 .Component RocCurveDataDto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*classIndex*
 |Class index
@@ -12497,11 +12609,13 @@ __number__
 
 
 |===
+
 === RocCurvePointDto
 :table-caption: Table
 .Optimal point
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*specificity*
 |Specificity value
@@ -12567,11 +12681,13 @@ __number__
 
 
 |===
+
 === ClassificationCostsDto
 :table-caption: Table
 .Classification costs model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*classValue*
 |Class value
@@ -12698,11 +12814,13 @@ __number__
 
 
 |===
+
 === ConfusionMatrixCellDto
 :table-caption: Table
 .Confusion matrix cell model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*numInstances*
 |Instances number
@@ -12751,11 +12869,13 @@ __string__
 
 * WHITE
 |===
+
 === ConfusionMatrixDto
 :table-caption: Table
 .Confusion matrix model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*classValues*
 |Class values
@@ -12801,11 +12921,13 @@ __array__
 
 
 |===
+
 === EvaluationResultsDto
 :table-caption: Table
 .Classifier evaluation results model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*evaluationResultsStatus*
 |-
@@ -12886,11 +13008,13 @@ a|
 
 
 |===
+
 === EvaluationStatisticsDto
 :table-caption: Table
 .Classifier evaluation statistics model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*numTestInstances*
 |Test instances number
@@ -13124,11 +13248,13 @@ __number__
 
 
 |===
+
 === ExperimentResultsDetailsDto
 :table-caption: Table
 .Experiment results details model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |Experiment results id
@@ -13253,11 +13379,13 @@ a|
 
 
 |===
+
 === RequestStatusStatisticsDto
 :table-caption: Table
 .Requests statuses statistics model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*totalCount*
 |Total requests count
@@ -13414,11 +13542,13 @@ __(int64)__
 
 
 |===
+
 === ExperimentProgressDto
 :table-caption: Table
 .Experiment progress model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*finished*
 |Is experiment processing finished?
@@ -13481,11 +13611,13 @@ __string__
 
 
 |===
+
 === EvaluationResultsAttachmentStatusDto
 :table-caption: Table
 .Evaluation results attachment dto
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*exists*
 |Flag indicating whether the evaluation results attachment exists
@@ -13526,11 +13658,13 @@ __string__
 
 
 |===
+
 === ExperimentErsReportDto
 :table-caption: Table
 .Experiment ERS report model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*experimentRequestId*
 |Experiment request id
@@ -13592,11 +13726,13 @@ a|
 
 
 |===
+
 === ExperimentResultsDto
 :table-caption: Table
 .Experiment results model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |Experiment results id
@@ -13683,11 +13819,13 @@ __number__
 
 
 |===
+
 === EvaluationLogDetailsDto
 :table-caption: Table
 .Classifier evaluation log details model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*id*
 |ID
@@ -14046,11 +14184,13 @@ a|
 
 
 |===
+
 === RoutePathDto
 :table-caption: Table
 .Route path model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*path*
 |Route path
@@ -14072,11 +14212,13 @@ __string__
 
 
 |===
+
 === FieldDictionaryDto
 :table-caption: Table
 .Field dictionary model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*name*
 |Field dictionary name
@@ -14119,11 +14261,13 @@ __array__
 
 
 |===
+
 === FieldDictionaryValueDto
 :table-caption: Table
 .Field dictionary value model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*label*
 |Field dictionary field label
@@ -14164,11 +14308,13 @@ __string__
 
 
 |===
+
 === FormFieldDto
 :table-caption: Table
 .Form field model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*fieldName*
 |Field name
@@ -14538,11 +14684,13 @@ a|
 
 
 |===
+
 === FormTemplateDto
 :table-caption: Table
 .Form template model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*templateName*
 |Template name
@@ -14661,11 +14809,13 @@ __array__
 
 
 |===
+
 === FormTemplateGroupDto
 :table-caption: Table
 .Form templates group model
 [width=100%]
 |===
+
 |*Name*|*Description*|*Schema*
 |*groupName*
 |Group name
