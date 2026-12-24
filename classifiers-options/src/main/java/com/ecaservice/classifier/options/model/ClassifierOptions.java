@@ -11,23 +11,6 @@ import java.io.Serializable;
  *
  * @author Roman Batygin
  */
-@Schema(
-        description = "Classifier options",
-        discriminatorProperty = "type",
-        oneOf = {
-                DecisionTreeOptions.class,
-                LogisticOptions.class,
-                KNearestNeighboursOptions.class,
-                NeuralNetworkOptions.class,
-                J48Options.class,
-                StackingOptions.class,
-                RandomForestsOptions.class,
-                RandomNetworkOptions.class,
-                AdaBoostOptions.class,
-                HeterogeneousClassifierOptions.class,
-                ExtraTreesOptions.class
-        }
-)
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         property = "type")

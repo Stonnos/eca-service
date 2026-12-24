@@ -1,5 +1,6 @@
 package com.ecaservice.classifier.options.model;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -48,6 +49,7 @@ public abstract class AbstractHeterogeneousClassifierOptions extends IterativeEn
     @Valid
     @NotEmpty
     @Size(min = VALUE_1, max = MAX_INDIVIDUAL_CLASSIFIERS)
-    @Schema(description = "Individual classifiers options")
+    @ArraySchema(schema = @Schema(description = "Individual classifiers options",
+            ref = "#/components/schemas/ClassifierOptions"))
     private List<@NotNull ClassifierOptions> classifierOptions;
 }

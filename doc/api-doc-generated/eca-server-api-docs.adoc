@@ -4818,8 +4818,31 @@ a|
 |*application/json*
 |true
 |
-<<ClassifierOptions>>
 
+
+*One of types:*
+
+* <<AdaBoostOptions>>
+
+* <<DecisionTreeOptions>>
+
+* <<ExtraTreesOptions>>
+
+* <<HeterogeneousClassifierOptions>>
+
+* <<J48Options>>
+
+* <<KNearestNeighboursOptions>>
+
+* <<LogisticOptions>>
+
+* <<NeuralNetworkOptions>>
+
+* <<RandomForestsOptions>>
+
+* <<RandomNetworkOptions>>
+
+* <<StackingOptions>>
 
 
 
@@ -8949,7 +8972,7 @@ __(double)__
 
 
 |*classifierOptions**
-|Individual classifiers options
+|-
 a|
 __array__
 <<<ClassifierOptions>>
@@ -9023,7 +9046,7 @@ __(double)__
 |===
 === ClassifierOptions
 :table-caption: Table
-.Classifier options
+.Component ClassifierOptions
 [width=100%]
 |===
 |*Name*|*Description*|*Schema*
@@ -9047,6 +9070,19 @@ __string__
 
 
 |===
+
+*Subtypes (One of):*
+* <<AdaBoostOptions>>
+* <<DecisionTreeOptions>>
+* <<ExtraTreesOptions>>
+* <<HeterogeneousClassifierOptions>>
+* <<J48Options>>
+* <<KNearestNeighboursOptions>>
+* <<LogisticOptions>>
+* <<NeuralNetworkOptions>>
+* <<RandomForestsOptions>>
+* <<RandomNetworkOptions>>
+* <<StackingOptions>>
 === DecisionTreeOptions
 :table-caption: Table
 .Decision tree classifier options
@@ -9653,7 +9689,7 @@ __(double)__
 
 
 |*classifierOptions**
-|Individual classifiers options
+|-
 a|
 __array__
 <<<ClassifierOptions>>
@@ -10655,7 +10691,7 @@ __(int32)__
 
 
 |*classifierOptions**
-|Individual classifiers options
+|-
 a|
 __array__
 <<<ClassifierOptions>>
@@ -10678,8 +10714,19 @@ __array__
 |*metaClassifierOptions**
 |-
 a|
-<<ClassifierOptions>>
 
+
+*One of types:*
+
+* <<DecisionTreeOptions>>
+
+* <<J48Options>>
+
+* <<KNearestNeighboursOptions>>
+
+* <<LogisticOptions>>
+
+* <<NeuralNetworkOptions>>
 
 
 
@@ -11651,8 +11698,31 @@ __string__
 |*classifierOptions**
 |-
 a|
-<<ClassifierOptions>>
 
+
+*One of types:*
+
+* <<AdaBoostOptions>>
+
+* <<DecisionTreeOptions>>
+
+* <<ExtraTreesOptions>>
+
+* <<HeterogeneousClassifierOptions>>
+
+* <<J48Options>>
+
+* <<KNearestNeighboursOptions>>
+
+* <<LogisticOptions>>
+
+* <<NeuralNetworkOptions>>
+
+* <<RandomForestsOptions>>
+
+* <<RandomNetworkOptions>>
+
+* <<StackingOptions>>
 
 
 
