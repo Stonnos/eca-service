@@ -97,9 +97,7 @@ ECA server
 12) rabbit.enabled - вкл./выкл. подключения к очередям rabbit MQ
 13) mail.client - настройки библиотеки отправки email сообщений
 14) redelivery.enabled - вкл./выкл. библиотеки redelivery 
-15) logging.mode - режим логирования
-   * text - текстовый формат
-   * json - логи в формате json
+15) spring.profiles.active=logging-json — включение логирования в формате JSON (по умолчанию, без этого профиля, используется текстовый формат).
 16) web-push.client - настройки библиотеки отправки push уведомлений
 
 Инструкция по развертыванию

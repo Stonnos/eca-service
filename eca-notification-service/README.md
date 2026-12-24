@@ -46,9 +46,7 @@
    * baseUrl - базовый url eca-oauth
    * clientId - идентификатор клиента
    * clientSecret - пароль клиента
-6) logging.mode - режим логирования
-   * text - текстовый формат
-   * json - логи в формате json
+6) spring.profiles.active=logging-json — включение логирования в формате JSON (по умолчанию, без этого профиля, используется текстовый формат).
 9) user-notification - дефолтные настройки для уведомлений пользователя
    * user-notification.emailEnabled - глобальный флаг вкл./выкл. отправки email сообщений
    * user-notification.webPushEnabled - глобальный флаг вкл./выкл. отправки пуш уведомлений в приложении
