@@ -19,69 +19,108 @@
 </dependency>
 ----
 
-Добавить класс конфигурации
-
-[source,java]
-----
-// Подключить библиотеку spring кэша
-@EnableCaching
-// Если в вашем модуле есть JPA сущности, то указать путь для сканирования
-@EntityScan(basePackageClasses = MyEntity.class)
-// Если в вашем модуле есть JPA репозитории, то указать путь для сканирования
-@EnableJpaRepositories(basePackageClasses = MyEntityRepository.class)
-@Configuration
-public class AppConfiguration {
-}
-----
-
-В конфигурационный файл liquibase, добавить путь к файлу message-template-changelog.xml со скриптами для создания служебных таблиц.
-
-[source,xml]
-----
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<databaseChangeLog
-        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
-    <!-- your change sets -->
-    <include file="../message-template-changelog.xml" relativeToChangelogFile="true"/>
-</databaseChangeLog>
-----
-
-Также можно настроить параметры кэша. Ниже приведен пример файла application.yml с настройками кэша от caffeine:
+В файле application.yml добавить настройки библиотеки
 
 [source,yml]
 ----
-spring:
-  cache:
-    cache-names: message-templates
-    caffeine:
-      spec: maximumSize=100, expireAfterWrite=18000s
+message-templates:
+  ## Путь к шаблонам сообщений (опционально)
+  location: message-templates/message-templates.json
 ----
 
-== 2. Описание таблиц библиотеки шаблонов
+Добавить конфигурационный файл message-templates/message-templates.json
 
-==== Таблица 2.1 - 'message_template' - содержит шаблоны для различных сообщений
-[cols="^20%,^14%,^8%,^8%,^8%,^30%",options="header"]
-|===
-|Название колонки|Тип|Unique|Not NULL|Индекс|Описание
-|id                      |varchar(255)     |+|+|+                              |Код шаблона (первичный ключ)
-|template_text           |text             |-|+|-                              |Текст шаблона
-|===
-
-== 3. Пример шаблонов сообщений
-
-Пример csv файла с щаблонами сообщений для импорта в базу данных:
-
-[source,csv]
+[source,json]
 ----
-CREATE_CONFIGURATION;Создана конфигурация с именем ${classifiersConfiguration.configurationName}
-UPDATE_CONFIGURATION;Изменено название конфигурации. Новое название - ${classifiersConfiguration.configurationName}
+[
+  {
+    "code": "CREATE_CONFIGURATION",
+    "templateText": "Создана конфигурация с именем ${classifiersConfiguration.configurationName}"
+  },
+  {
+    "code": "UPDATE_CONFIGURATION",
+    "templateText": "Изменено название конфигурации. Новое название - ${classifiersConfiguration.configurationName}"
+  },
+  {
+    "code": "SET_ACTIVE",
+    "templateText": "Конфигурация сделана активной"
+  },
+  {
+    "code": "DEACTIVATE",
+    "templateText": "Конфигурация перестала быть активной"
+  },
+  {
+    "code": "ADD_CLASSIFIER_OPTIONS",
+    "templateText": "Добавлены настройки классификатора [${classifierOptionsDescription}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "REMOVE_CLASSIFIER_OPTIONS",
+    "templateText": "Удалены настройки классификатора [${classifierOptionsDescription}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "NEW_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Поступила новая заявка на эксперимент [${experiment.experimentType.description}]. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "IN_PROGRESS_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Заявка на эксперимент [${experiment.experimentType.description}] поступила в работу. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "FINISHED_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Эксперимент [${experiment.experimentType.description}] успешно завершен. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "ERROR_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Эксперимент [${experiment.experimentType.description}] завершился с ошибкой. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "TIMEOUT_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Таймаут при обработке заявки на эксперимент [${experiment.experimentType.description}]. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "CANCEL_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Прервано построение эксперимента [${experiment.experimentType.description}]. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "SET_ACTIVE_CLASSIFIERS_CONFIGURATION_PUSH_MESSAGE",
+    "templateText": "Сделал конфигурацию [${classifiersConfiguration.id}] активной"
+  },
+  {
+    "code": "RENAME_CLASSIFIERS_CONFIGURATION_PUSH_MESSAGE",
+    "templateText": "Изменил название конфигурации [${classifiersConfiguration.id}] на [${classifiersConfiguration.configurationName}]"
+  },
+  {
+    "code": "ADD_CLASSIFIERS_CONFIGURATION_OPTIONS_PUSH_MESSAGE",
+    "templateText": "Добавил настройки классификатора [${classifierOptionsDescription}] в конфигурацию [${classifiersConfiguration.id}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "DELETE_CLASSIFIERS_CONFIGURATION_OPTIONS_PUSH_MESSAGE",
+    "templateText": "Удалил настройки классификатора [${classifierOptionsDescription}] из конфигурации [${classifiersConfiguration.id}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "NEW_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Поступила новая заявка на построение модели классификатора [${evaluationLog.classifierDescription}]. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "IN_PROGRESS_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Заявка на построение модели классификатора [${evaluationLog.classifierDescription}] поступила в работу. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "FINISHED_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Построение модели классификатора [${evaluationLog.classifierDescription}] успешно завершено. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "ERROR_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Построение модели классификатора [${evaluationLog.classifierDescription}] завершилось с ошибкой. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "TIMEOUT_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Таймаут при построении модели классификатора [${evaluationLog.classifierDescription}]. Идентификатор заявки ${evaluationLog.requestId}"
+  }
+]
 ----
 
-Для обработки шаблонов сообщений используется бибилиотека freemarker.
-
-== 4. Примеры использования
+== 2. Примеры использования
 
 Ниже приведен пример кода с использованием класса MessageTemplateProcessor для формирования сообщения по заданному шаблону:
 
@@ -99,3 +138,5 @@ public class AppService {
     }
 }
 ----
+
+Для обработки шаблонов сообщений используется бибилиотека freemarker.

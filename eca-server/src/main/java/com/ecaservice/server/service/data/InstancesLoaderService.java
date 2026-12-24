@@ -1,10 +1,9 @@
 package com.ecaservice.server.service.data;
 
-import com.ecaservice.s3.client.minio.databind.JsonDeserializer;
 import com.ecaservice.s3.client.minio.service.ObjectStorageService;
+import com.ecaservice.server.model.entity.InstancesInfo;
 import com.ecaservice.server.service.InstancesInfoService;
-import eca.data.file.converter.InstancesConverter;
-import eca.data.file.model.InstancesModel;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.tracing.annotation.NewSpan;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,8 +24,7 @@ public class InstancesLoaderService {
 
     private final ObjectStorageService objectStorageService;
     private final InstancesInfoService instancesInfoService;
-    private final InstancesConverter instancesConverter = new InstancesConverter();
-    private final JsonDeserializer<InstancesModel> instancesModelJsonDeserializer = new JsonDeserializer<>();
+    private final ObjectMapper objectMapper;
 
     /**
      * Loads instances with specified uuid.
@@ -38,15 +36,15 @@ public class InstancesLoaderService {
     public Instances loadInstances(String uuid) {
         log.info("Starting to load instances [{}] from data storage", uuid);
         var instancesInfo = instancesInfoService.getOrSaveInstancesInfo(uuid);
-        var instancesModel = getInstancesModel(instancesInfo.getObjectPath());
-        var instances = instancesConverter.convert(instancesModel);
+        var instances = getInstances(instancesInfo.getObjectPath(), instancesInfo);
         log.info("Instances [{}] has been loaded from data storage", uuid);
         return instances;
     }
 
-    private InstancesModel getInstancesModel(String objectPath) {
+    private Instances getInstances(String objectPath, InstancesInfo instancesInfo) {
         try {
-            return objectStorageService.getObject(objectPath, InstancesModel.class, instancesModelJsonDeserializer);
+            var instancesDeserializer = new StreamingInstancesDeserializer(objectMapper, instancesInfo);
+            return objectStorageService.getObject(objectPath, Instances.class, instancesDeserializer);
         } catch (IOException | ClassNotFoundException ex) {
             throw new IllegalStateException(ex);
         }

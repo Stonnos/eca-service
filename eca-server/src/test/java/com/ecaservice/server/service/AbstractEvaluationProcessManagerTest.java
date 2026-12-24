@@ -18,23 +18,15 @@ import com.ecaservice.server.service.ds.DataStorageService;
 import com.ecaservice.server.service.ers.ErsClient;
 import com.ecaservice.server.verifier.TestStepVerifier;
 import com.ecaservice.user.dto.UserInfoDto;
-import com.ecaservice.user.profile.options.client.service.UserProfileOptionsFeignClient;
-import com.ecaservice.user.profile.options.client.service.UserProfileOptionsProvider;
-import com.ecaservice.user.profile.options.dto.UserNotificationEventOptionsDto;
-import com.ecaservice.user.profile.options.dto.UserNotificationEventType;
-import com.ecaservice.user.profile.options.dto.UserProfileOptionsDto;
 import lombok.Getter;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.jdbc.Sql;
 import weka.core.Instances;
 
 import java.util.Collections;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.ecaservice.server.TestHelperUtils.loadInstances;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,7 +39,6 @@ import static org.mockito.Mockito.when;
  * @author Roman Batygin
  */
 @TestPropertySource("classpath:application-camunda.properties")
-@Sql("/sql/message-templates.sql")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public abstract class AbstractEvaluationProcessManagerTest<T extends AbstractEvaluationEntity> {
 
@@ -55,47 +46,41 @@ public abstract class AbstractEvaluationProcessManagerTest<T extends AbstractEva
     private static final String CREATED_BY = "user";
     private static final String TEST_MAIL_RU = "test@mail.ru";
 
-    @MockitoBean
+    @MockBean
     private MailClientRabbitConfiguration mailClientRabbitConfiguration;
-    @MockitoBean
+    @MockBean
     private WebPushClientRabbitConfiguration webPushClientRabbitConfiguration;
 
-    @MockitoBean
-    @Getter
-    private UserProfileOptionsFeignClient userProfileOptionsFeignClient;
-    @MockitoBean
+    @MockBean
     @Getter
     private EmailRequestSender emailRequestSender;
-    @MockitoBean
+    @MockBean
     @Getter
     private WebPushSender webPushSender;
-    @MockitoBean
+    @MockBean
     @Getter
     private ObjectStorageService objectStorageService;
-    @MockitoBean
+    @MockBean
     @Getter
     private ErsClient ersClient;
-    @MockitoBean
+    @MockBean
     @Getter
     private UsersClient usersClient;
-    @MockitoBean
+    @MockBean
     @Getter
     private DataStorageService dataStorageService;
-    @MockitoBean
+    @MockBean
     @Getter
     private EcaResponseSender ecaResponseSender;
-    @MockitoBean
+    @MockBean
     @Getter
     private InstancesLoaderService instancesLoaderService;
-    @MockitoBean
+    @MockBean
     @Getter
     private InstancesMetaDataService instancesMetaDataService;
-    @MockitoBean
+    @MockBean
     @Getter
     private UserService userService;
-    @MockitoBean
-    @Getter
-    private UserProfileOptionsProvider userProfileOptionsProvider;
 
     private final String dataUuid = UUID.randomUUID().toString();
 
@@ -106,7 +91,6 @@ public abstract class AbstractEvaluationProcessManagerTest<T extends AbstractEva
         mockSentEvaluationResults();
         mockGetUserInfo();
         mockExportValidInstances();
-        mockGetUserProfileOptions(true);
         before();
     }
 
@@ -150,22 +134,5 @@ public abstract class AbstractEvaluationProcessManagerTest<T extends AbstractEva
         ExportInstancesResponseDto exportInstancesResponseDto = new ExportInstancesResponseDto();
         exportInstancesResponseDto.setExternalDataUuid(UUID.randomUUID().toString());
         when(dataStorageService.exportValidInstances(anyString())).thenReturn(exportInstancesResponseDto);
-    }
-
-    protected void mockGetUserProfileOptions(boolean enabled) {
-        UserProfileOptionsDto userProfileOptionsDto = new UserProfileOptionsDto();
-        userProfileOptionsDto.setEmailEnabled(true);
-        userProfileOptionsDto.setWebPushEnabled(true);
-        var notificationEvents = Stream.of(UserNotificationEventType.values())
-                .map(eventType -> {
-                    var userNotificationEventOptionsDto = new UserNotificationEventOptionsDto();
-                    userNotificationEventOptionsDto.setEventType(eventType);
-                    userNotificationEventOptionsDto.setEmailEnabled(enabled);
-                    userNotificationEventOptionsDto.setWebPushEnabled(enabled);
-                    return userNotificationEventOptionsDto;
-                })
-                .collect(Collectors.toList());
-        userProfileOptionsDto.setNotificationEventOptions(notificationEvents);
-        when(userProfileOptionsProvider.getUserProfileOptions(anyString())).thenReturn(userProfileOptionsDto);
     }
 }

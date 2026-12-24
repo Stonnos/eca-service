@@ -1,5 +1,6 @@
 package com.ecaservice.data.storage.service;
 
+import com.ecaservice.common.web.io.TempFile;
 import com.ecaservice.data.loader.dto.UploadInstancesResponseDto;
 import com.ecaservice.data.storage.dto.ExportInstancesResponseDto;
 import com.ecaservice.data.storage.entity.ExportInstancesObjectEntity;
@@ -9,11 +10,14 @@ import com.ecaservice.data.storage.repository.ExportInstancesObjectRepository;
 import com.ecaservice.data.storage.repository.InstancesRepository;
 import com.ecaservice.data.storage.service.data.UploadInstancesObjectService;
 import io.micrometer.tracing.annotation.NewSpan;
+import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * Service for exporting instances to central data storage.
@@ -41,7 +45,7 @@ public class ExportInstancesObjectService {
         var instancesEntity = instancesRepository.findByUuid(uuid)
                 .orElseThrow(() -> new InstancesNotFoundException(String.format("Instances [%s] not found", uuid)));
         var lastExportInstancesObject =
-                exportInstancesObjectRepository.findFirstByInstancesUuidOrderByCreatedDesc(uuid);
+                exportInstancesObjectRepository.findFirstByInstancesEntityOrderByCreatedDesc(instancesEntity);
         if (lastExportInstancesObject == null) {
             log.info("No one export instances [{}] object has been found. Starting to export new instances", uuid);
             return exportValidInstances(instancesEntity);
@@ -57,11 +61,15 @@ public class ExportInstancesObjectService {
         }
     }
 
+    @SneakyThrows
     private ExportInstancesResponseDto exportValidInstances(InstancesEntity instancesEntity) {
-        var instancesModel = storageService.getValidInstancesModel(instancesEntity);
+        @Cleanup var targetFile = TempFile.create("instances_%s".formatted(UUID.randomUUID()), ".json");
+        storageService.exportValidInstancesModel(instancesEntity, targetFile.getPath());
         var uploadInstancesResponseDto =
-                uploadInstancesObjectService.uploadInstances(instancesEntity.getUuid(), instancesModel);
+                uploadInstancesObjectService.uploadInstances(instancesEntity.getUuid(), targetFile.getPath());
         createAndSaveExportInstancesObject(instancesEntity, uploadInstancesResponseDto);
+        instancesEntity.setLastExportedDate(LocalDateTime.now());
+        instancesRepository.save(instancesEntity);
         log.info("Instances [{}] has been exported with external uuid [{}]", instancesEntity.getUuid(),
                 uploadInstancesResponseDto.getUuid());
         return ExportInstancesResponseDto.builder()
@@ -72,7 +80,7 @@ public class ExportInstancesObjectService {
     private void createAndSaveExportInstancesObject(InstancesEntity instancesEntity,
                                                     UploadInstancesResponseDto uploadInstancesResponseDto) {
         var exportInstancesObjectEntity = new ExportInstancesObjectEntity();
-        exportInstancesObjectEntity.setInstancesUuid(instancesEntity.getUuid());
+        exportInstancesObjectEntity.setInstancesEntity(instancesEntity);
         exportInstancesObjectEntity.setExternalDataUuid(uploadInstancesResponseDto.getUuid());
         exportInstancesObjectEntity.setMd5Hash(uploadInstancesResponseDto.getMd5Hash());
         exportInstancesObjectEntity.setUpdatesCounter(instancesEntity.getUpdatesCounter());

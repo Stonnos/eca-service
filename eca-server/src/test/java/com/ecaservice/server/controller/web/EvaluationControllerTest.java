@@ -14,6 +14,7 @@ import com.ecaservice.server.report.SimpleEvaluationResultsReportDataFetcher;
 import com.ecaservice.server.repository.EvaluationLogRepository;
 import com.ecaservice.server.service.evaluation.ClassifyEvaluationInstanceService;
 import com.ecaservice.server.service.evaluation.EvaluationLogDataService;
+import com.ecaservice.server.service.evaluation.EvaluationLogStatisticsService;
 import com.ecaservice.server.service.evaluation.EvaluationRequestWebApiService;
 import com.ecaservice.server.service.evaluation.EvaluationRocCurveDataProvider;
 import com.ecaservice.server.service.evaluation.SimpleEvaluationResultsAttachmentUploader;
@@ -29,7 +30,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -73,19 +74,21 @@ class EvaluationControllerTest extends PageRequestControllerTest {
     private static final String CONTENT_URL = "http://localhost:9000/content";
     private static final long ID = 1L;
 
-    @MockitoBean
+    @MockBean
     private EvaluationLogDataService evaluationLogDataService;
-    @MockitoBean
+    @MockBean
     private EvaluationRequestWebApiService evaluationRequestWebApiService;
-    @MockitoBean
+    @MockBean
     private EvaluationRocCurveDataProvider evaluationRocCurveDataProvider;
-    @MockitoBean
+    @MockBean
     private ClassifyEvaluationInstanceService classifyEvaluationInstanceService;
-    @MockitoBean
+    @MockBean
     private SimpleEvaluationResultsReportDataFetcher simpleEvaluationResultsReportDataFetcher;
-    @MockitoBean
+    @MockBean
     private SimpleEvaluationResultsAttachmentUploader simpleEvaluationResultsAttachmentUploader;
-    @MockitoBean
+    @MockBean
+    private EvaluationLogStatisticsService evaluationLogStatisticsService;
+    @MockBean
     private EvaluationLogRepository evaluationLogRepository;
 
     @Autowired

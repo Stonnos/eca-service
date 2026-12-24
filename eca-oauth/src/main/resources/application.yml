@@ -21,10 +21,6 @@ spring:
   liquibase:
     contexts: schema,data
     change-log: classpath:db/liquibase-changelog.xml
-  cache:
-    cache-names: global-filters, filter-templates, filter-dictionaries, sort-fields
-    caffeine:
-      spec: maximumSize=100, expireAfterWrite=18000s
   servlet:
     multipart:
       max-file-size: 10MB
@@ -39,9 +35,6 @@ eureka:
     registerWithEureka: false
     fetchRegistry: false
 
-lock:
-  enabled: true
-
 ## Application properties
 app:
   webExternalBaseUrl: http://localhost:8085
@@ -52,7 +45,11 @@ app:
   changePassword:
     validityMinutes: 15
   changeEmail:
-    validityMinutes: 2880
+    validityMinutes: 30
+    revocationValidityMinutes: 7200
+    revocationUrl: /revoke-change-email/?token=%s
+  forceSetPassword:
+    validityMinutes: 15
   security:
     writeTokenInCookie: true
     refreshTokenCookiePath: /eca-oauth/oauth2/token
@@ -60,6 +57,8 @@ app:
       - eca_web
     whitelistUrls:
       - /reset-password/**
+      - /force-set-password/**
+      - /email/change/revoke/**
 
 mail:
   client:
@@ -78,29 +77,6 @@ tfa:
   codeValiditySeconds: 120
   codeLength: 6
   enabled: true
-
-userProfile:
-  emailEnabled: true
-  webPushEnabled: true
-  notificationEventOptions:
-    - eventType: EXPERIMENT_STATUS_CHANGE
-      emailEnabled: true
-      webPushEnabled: true
-      emailSupported: true
-      webPushSupported: true
-    - eventType: CLASSIFIER_STATUS_CHANGE
-      emailEnabled: false
-      webPushEnabled: true
-      emailSupported: false
-      webPushSupported: true
-    - eventType: CLASSIFIER_CONFIGURATION_CHANGE
-      emailEnabled: false
-      webPushEnabled: true
-      emailSupported: false
-      webPushSupported: true
-  dataEventRetryIntervalSeconds: 30
-  rabbit:
-    exchangeName: user-profile-options-exchange
 
 table:
   data:

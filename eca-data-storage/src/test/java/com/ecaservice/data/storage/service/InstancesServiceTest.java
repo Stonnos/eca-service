@@ -2,6 +2,7 @@ package com.ecaservice.data.storage.service;
 
 import com.ecaservice.data.storage.AbstractJpaTest;
 import com.ecaservice.data.storage.config.EcaDsConfig;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eca.data.db.InstancesExtractor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Roman Batygin
  */
-@Import({InstancesService.class, InstancesBatchService.class, EcaDsConfig.class,
+@Import({InstancesService.class, InstancesBatchService.class, EcaDsConfig.class, ObjectMapper.class,
         SearchQueryCreator.class, InstancesExtractor.class, AttributeService.class})
 class InstancesServiceTest extends AbstractJpaTest {
 

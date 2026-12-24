@@ -24,6 +24,9 @@
    * app.resetPassword.url - url для формирования ссылки для восстановления пароля
    * app.changePassword.validityMinutes - время действия токена для изменения пароля в мин.
    * app.changeEmail.validityMinutes - время действия токена для изменения email в мин.
+   * app.changeEmail.revocationValidityMinutes - время действия токена для отмены изменения email в мин.
+   * app.changeEmail.revocationUrl - url для отмены изменения email
+   * app.forceSetPassword.validityMinutes - время действия токена для установки пароля в мин.
    * app.security.whitelistUrls - список endpoint-ов не требующих авторизацию
    * app.security.writeTokenInCookie - получать access/refresh токен в куках
    * app.security.refreshTokenCookiePath - refresh токен куки path
@@ -52,12 +55,6 @@
 9) logging.mode - режим логирования
    * text - текстовый формат
    * json - логи в формате json
-10) user-profile - дефолтные настройки для профиля пользователя
-   * user-profile.emailEnabled - глобальный флаг вкл./выкл. отправки email сообщений
-   * user-profile.webPushEnabled - глобальный флаг вкл./выкл. отправки пуш уведомлений в приложении
-   * user-profile.notificationEventOptions - настройки событий уведомлений
-   * user-profile.dataEventRetryIntervalSeconds - интервал в сек. между запуском scheduler для повторной отправки событий изменений настроек профиля пользователя
-   * user-profile.rabbit.exchangeName - название exchange для отправки событий изменений настроек профиля пользователя
 
 Инструкция по развертыванию
 ----------------------------------------

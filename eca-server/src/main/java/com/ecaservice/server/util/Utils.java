@@ -19,12 +19,15 @@ import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.CollectionUtils;
 import weka.classifiers.AbstractClassifier;
+import weka.core.Instances;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -213,5 +216,31 @@ public class Utils {
         classificationModel.setData(evaluationResults.getEvaluation().getData());
         classificationModel.setEvaluation(evaluationResults.getEvaluation());
         return classificationModel;
+    }
+
+    /**
+     * Gets typed value from map.
+     *
+     * @param values     - values map
+     * @param key        - key value
+     * @param valueClass - value class
+     * @param <T>        - value type
+     * @return value
+     */
+    public static <T> T getTypedValue(Map<String, Object> values, String key, Class<T> valueClass) {
+        return Optional.ofNullable(values.get(key))
+                .map(valueClass::cast)
+                .orElse(null);
+    }
+
+    /**
+     * Calculates the total dimension (number of elements) of the given dataset
+     * by multiplying the number of instances by the number of attributes.
+     *
+     * @param instances - the dataset (Weka {@link Instances} object) to evaluate
+     * @return the total number of attribute values across all instances
+     */
+    public static int getInstancesDimension(Instances instances) {
+        return instances.numInstances() * instances.numAttributes();
     }
 }

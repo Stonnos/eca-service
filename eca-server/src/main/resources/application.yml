@@ -8,7 +8,7 @@ spring:
     username: postgres
     password: postgres
     hikari:
-      maximum-pool-size: 100
+      maximum-pool-size: 15
   camunda:
     driver-class-name: org.postgresql.Driver
     jdbc-url: jdbc:postgresql://localhost:5432/eca_camunda
@@ -179,21 +179,6 @@ cache:
     evaluation-results:
       expireAfterWriteSeconds: 1200
       maxSize: 50
-    global-filters:
-      expireAfterWriteSeconds: 18000
-      maxSize: 100
-    sort-fields:
-      expireAfterWriteSeconds: 18000
-      maxSize: 100
-    filter-templates:
-      expireAfterWriteSeconds: 18000
-      maxSize: 100
-    filter-dictionaries:
-      expireAfterWriteSeconds: 18000
-      maxSize: 100
-    message-templates:
-      expireAfterWriteSeconds: 18000
-      maxSize: 100
     evaluationLogsTotalCountQuery:
       expireAfterWriteSeconds: 1200
       maxSize: 512

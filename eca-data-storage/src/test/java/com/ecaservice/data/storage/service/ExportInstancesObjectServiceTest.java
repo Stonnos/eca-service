@@ -6,17 +6,16 @@ import com.ecaservice.data.storage.entity.InstancesEntity;
 import com.ecaservice.data.storage.repository.ExportInstancesObjectRepository;
 import com.ecaservice.data.storage.repository.InstancesRepository;
 import com.ecaservice.data.storage.service.data.UploadInstancesObjectService;
-import eca.data.file.model.InstancesModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.UUID;
 
 import static com.ecaservice.data.storage.TestHelperUtils.createInstancesEntity;
-import static com.ecaservice.data.storage.TestHelperUtils.loadInstancesModel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -55,8 +54,8 @@ class ExportInstancesObjectServiceTest extends AbstractJpaTest {
 
     @Override
     public void deleteAll() {
-        instancesRepository.deleteAll();
         exportInstancesObjectRepository.deleteAll();
+        instancesRepository.deleteAll();
     }
 
     @Test
@@ -67,8 +66,10 @@ class ExportInstancesObjectServiceTest extends AbstractJpaTest {
         assertThat(exportInstancesResponseDto).isNotNull();
         var exportInstancesObjects = exportInstancesObjectRepository.findAll();
         assertThat(exportInstancesObjects.size()).isOne();
-        var exportInstancesObjectEntity = exportInstancesObjects.iterator().next();
-        assertThat(exportInstancesObjectEntity.getInstancesUuid()).isEqualTo(instancesEntity.getUuid());
+        var exportInstancesObjectEntity = exportInstancesObjects.getFirst();
+        assertThat(exportInstancesObjectEntity.getInstancesEntity()).isNotNull();
+        assertThat(exportInstancesObjectEntity.getInstancesEntity().getId()).isEqualTo(instancesEntity.getId());
+        assertThat(exportInstancesObjectEntity.getInstancesEntity().getLastExportedDate()).isNotNull();
         assertThat(exportInstancesObjectEntity.getExternalDataUuid()).isNotNull();
         assertThat(exportInstancesObjectEntity.getUpdatesCounter()).isEqualTo(instancesEntity.getUpdatesCounter());
     }
@@ -94,11 +95,9 @@ class ExportInstancesObjectServiceTest extends AbstractJpaTest {
     }
 
     private void mockUploadInstances() throws IOException {
-        InstancesModel instancesModel = loadInstancesModel();
-        when(storageService.getValidInstancesModel(any(InstancesEntity.class))).thenReturn(instancesModel);
         UploadInstancesResponseDto uploadInstancesResponseDto =
                 new UploadInstancesResponseDto(UUID.randomUUID().toString(), MD_5_HASH);
-        when(uploadInstancesObjectService.uploadInstances(anyString(), any(InstancesModel.class)))
+        when(uploadInstancesObjectService.uploadInstances(anyString(), any(Path.class)))
                 .thenReturn(uploadInstancesResponseDto);
     }
 }

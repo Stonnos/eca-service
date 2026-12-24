@@ -148,30 +148,6 @@ services:
       collect_logs_with_filebeat: "true"
       decode_log_event_to_json_object: "true"
 
-  eca-mail:
-    image: eca-mail
-    container_name: eca-mail
-    restart: always
-    environment:
-      TZ: ${TIME_ZONE}
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES}
-      JAVA_OPTS: "-Xmx384m -XX:MaxMetaspaceSize=256m"
-      OPENAPI_BASEPATH: "/eca-mail"
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING}
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: ${ZIPKIN_URL}
-    networks:
-      - default
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-    depends_on:
-      - eca-db
-      - discovery-server
-    labels:
-      collect_logs_with_filebeat: "true"
-      decode_log_event_to_json_object: "true"
-
   eca-data-storage:
     image: eca-data-storage
     container_name: eca-data-storage
@@ -272,15 +248,19 @@ services:
       collect_logs_with_filebeat: "true"
       decode_log_event_to_json_object: "true"
 
-  eca-web-push:
-    image: eca-web-push
-    container_name: eca-web-push
+  eca-notification-service:
+    image: eca-notification-service
+    container_name: eca-notification-service
     restart: always
     environment:
       TZ: ${TIME_ZONE}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES}
       JAVA_OPTS: "-Xmx384m -XX:MaxMetaspaceSize=256m"
-      OPENAPI_BASEPATH: "/eca-web-push"
+      OPENAPI_BASEPATH: "/eca-notification-service"
+      AUDIT_ENABLED: "true"
+      AUDIT_ASYNCEVENTS: ${AUDIT_ASYNC_EVENTS}
+      AUDIT_THREADPOOLSIZE: ${AUDIT_THREAD_POOL_SIZE}
+      REDELIVERY_ENABLED: "true"
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING}
       MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: ${ZIPKIN_URL}
     deploy:

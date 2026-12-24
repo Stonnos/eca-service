@@ -5,12 +5,14 @@ import com.ecaservice.common.web.exception.EntityNotFoundException;
 import com.ecaservice.core.audit.annotation.Audit;
 import com.ecaservice.server.dto.CreateEvaluationRequestDto;
 import com.ecaservice.server.dto.CreateOptimalEvaluationRequestDto;
+import com.ecaservice.server.dto.TimeSeriesStatisticsFilter;
 import com.ecaservice.server.model.entity.EvaluationLog;
 import com.ecaservice.server.model.entity.EvaluationResultsAttachmentType;
 import com.ecaservice.server.report.SimpleEvaluationResultsReportDataFetcher;
 import com.ecaservice.server.repository.EvaluationLogRepository;
 import com.ecaservice.server.service.evaluation.ClassifyEvaluationInstanceService;
 import com.ecaservice.server.service.evaluation.EvaluationLogDataService;
+import com.ecaservice.server.service.evaluation.EvaluationLogStatisticsService;
 import com.ecaservice.server.service.evaluation.EvaluationRequestWebApiService;
 import com.ecaservice.server.service.evaluation.EvaluationRocCurveDataProvider;
 import com.ecaservice.server.service.evaluation.SimpleEvaluationResultsAttachmentUploader;
@@ -21,6 +23,7 @@ import com.ecaservice.web.dto.model.CreateEvaluationResponseDto;
 import com.ecaservice.web.dto.model.EvaluationLogDetailsDto;
 import com.ecaservice.web.dto.model.EvaluationLogDto;
 import com.ecaservice.web.dto.model.EvaluationLogsPageDto;
+import com.ecaservice.web.dto.model.EvaluationResultsAttachmentStatusDto;
 import com.ecaservice.web.dto.model.PageDto;
 import com.ecaservice.web.dto.model.PageRequestDto;
 import com.ecaservice.web.dto.model.RequestStatusStatisticsDto;
@@ -61,6 +64,10 @@ import static com.ecaservice.config.swagger.OpenApi30Configuration.ECA_AUTHENTIC
 import static com.ecaservice.config.swagger.OpenApi30Configuration.SCOPE_WEB;
 import static com.ecaservice.server.config.audit.AuditCodes.GENERATE_EVALUATION_RESULTS_REPORT;
 import static com.ecaservice.server.report.ReportTemplates.EVALUATION_RESULTS_TEMPLATE;
+import static com.ecaservice.server.util.ExampleObjects.CLASSIFIERS_STATISTICS_RESPONSE_JSON;
+import static com.ecaservice.server.util.ExampleObjects.EVALUATION_LOGS_PAGE_RESPONSE_JSON;
+import static com.ecaservice.server.util.ExampleObjects.EVALUATION_LOG_DETAILS_RESPONSE_JSON;
+import static com.ecaservice.server.util.ExampleObjects.ROC_CURVE_DATA_RESPONSE_JSON;
 import static com.ecaservice.server.util.ReportHelper.download;
 import static com.ecaservice.web.dto.util.FieldConstraints.VALUE_0;
 import static com.ecaservice.web.dto.util.FieldConstraints.VALUE_1;
@@ -84,6 +91,7 @@ public class EvaluationController {
     private final ClassifyEvaluationInstanceService classifyEvaluationInstanceService;
     private final SimpleEvaluationResultsReportDataFetcher simpleEvaluationResultsReportDataFetcher;
     private final SimpleEvaluationResultsAttachmentUploader simpleEvaluationResultsAttachmentUploader;
+    private final EvaluationLogStatisticsService evaluationLogStatisticsService;
     private final EvaluationLogRepository evaluationLogRepository;
 
     /**
@@ -238,7 +246,8 @@ public class EvaluationController {
                                     examples = {
                                             @ExampleObject(
                                                     name = "EvaluationLogsPageResponse",
-                                                    ref = "#/components/examples/EvaluationLogsPageResponse"
+                                                    ref = "#/components/examples/EvaluationLogsPageResponse",
+                                                    externalValue = EVALUATION_LOGS_PAGE_RESPONSE_JSON
                                             )
                                     },
                                     schema = @Schema(implementation = EvaluationLogsPageDto.class)
@@ -293,7 +302,8 @@ public class EvaluationController {
                                     examples = {
                                             @ExampleObject(
                                                     name = "EvaluationLogDetailsResponse",
-                                                    ref = "#/components/examples/EvaluationLogDetailsResponse"
+                                                    ref = "#/components/examples/EvaluationLogDetailsResponse",
+                                                    externalValue = EVALUATION_LOG_DETAILS_RESPONSE_JSON
                                             )
                                     },
                                     schema = @Schema(implementation = EvaluationLogDetailsDto.class)
@@ -394,7 +404,8 @@ public class EvaluationController {
                                     examples = {
                                             @ExampleObject(
                                                     name = "ClassifiersStatisticsResponse",
-                                                    ref = "#/components/examples/ClassifiersStatisticsResponse"
+                                                    ref = "#/components/examples/ClassifiersStatisticsResponse",
+                                                    externalValue = CLASSIFIERS_STATISTICS_RESPONSE_JSON
                                             )
                                     },
                                     schema = @Schema(implementation = ChartDto.class)
@@ -424,6 +435,57 @@ public class EvaluationController {
         log.info("Received request to get classifiers statistics histogram data with created date from [{}] to [{}]",
                 createdDateFrom, createdDateTo);
         return evaluationLogDataService.getClassifiersStatisticsData(createdDateFrom, createdDateTo);
+    }
+
+    /**
+     * Gets evaluation requests time-series statistics.
+     *
+     * @param filter - statistics filter criteria
+     * @return list of chart data points ordered chronologically
+     */
+    @PreAuthorize("hasAuthority('SCOPE_web')")
+    @Operation(
+            summary = "Gets evaluation requests time-series statistics",
+            description = "Returns aggregated evaluation logs count grouped by day or month for the specified filter",
+            security = @SecurityRequirement(name = ECA_AUTHENTICATION_SECURITY_SCHEME, scopes = SCOPE_WEB),
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = {
+                    @Content(examples = {
+                            @ExampleObject(
+                                    name = "TimeSeriesStatisticsFilter",
+                                    ref = "#/components/examples/TimeSeriesStatisticsFilter"
+                            )
+                    })
+            }),
+            responses = {
+                    @ApiResponse(description = "OK", responseCode = "200",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "ClassifiersTimeSeriesStatisticsResponse",
+                                                    ref = "#/components/examples/ClassifiersTimeSeriesStatisticsResponse"
+                                            )
+                                    },
+                                    schema = @Schema(implementation = ChartDto.class)
+                            )
+                    ),
+                    @ApiResponse(description = "Not authorized", responseCode = "401",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "NotAuthorizedResponse",
+                                                    ref = "#/components/examples/NotAuthorizedResponse"
+                                            )
+                                    }
+                            )
+                    )
+            }
+    )
+    @PostMapping(value = "/classifiers-statistics/time-series")
+    public ChartDto getTimeSeriesStatistics(@Valid @RequestBody TimeSeriesStatisticsFilter filter) {
+        log.info("Request evaluation logs time series statistics: {}", filter);
+        return evaluationLogStatisticsService.getTimeSeriesStatistics(filter);
     }
 
     /**
@@ -502,7 +564,8 @@ public class EvaluationController {
                                     examples = {
                                             @ExampleObject(
                                                     name = "RocCurveDataResponse",
-                                                    ref = "#/components/examples/RocCurveDataResponse"
+                                                    ref = "#/components/examples/RocCurveDataResponse",
+                                                    externalValue = ROC_CURVE_DATA_RESPONSE_JSON
                                             )
                                     },
                                     schema = @Schema(implementation = RocCurveDataDto.class)
@@ -706,5 +769,65 @@ public class EvaluationController {
         log.info("Request to upload evaluation results attachment [{}], type [{}] for evaluation log [{}]",
                 attachmentFile.getOriginalFilename(), attachmentType, id);
         simpleEvaluationResultsAttachmentUploader.uploadAttachment(id, attachmentFile, attachmentType);
+    }
+
+    /**
+     * Gets evaluation results attachment status.
+     *
+     * @param modelId        - evaluation log id
+     * @param attachmentType - attachment type
+     * @return valuation results attachment status
+     */
+    @PreAuthorize("hasAuthority('SCOPE_web')")
+    @Operation(
+            description = "Gets evaluation results attachment status",
+            summary = "Gets evaluation results attachment status",
+            security = @SecurityRequirement(name = ECA_AUTHENTICATION_SECURITY_SCHEME, scopes = SCOPE_WEB),
+            responses = {
+                    @ApiResponse(description = "OK", responseCode = "200",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "EvaluationResultsAttachmentStatus",
+                                                    ref = "#/components/examples/EvaluationResultsAttachmentStatus"
+                                            )
+                                    },
+                                    schema = @Schema(implementation = EvaluationResultsAttachmentStatusDto.class)
+                            )
+                    ),
+                    @ApiResponse(description = "Bad request", responseCode = "400",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "DataNotFoundResponse",
+                                                    ref = "#/components/examples/DataNotFoundResponse"
+                                            )
+                                    }
+                            )
+                    ),
+                    @ApiResponse(description = "Not authorized", responseCode = "401",
+                            content = @Content(
+                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                    examples = {
+                                            @ExampleObject(
+                                                    name = "NotAuthorizedResponse",
+                                                    ref = "#/components/examples/NotAuthorizedResponse"
+                                            )
+                                    }
+                            )
+                    )
+            }
+    )
+    @GetMapping(value = "/evaluation-results-attachment-status")
+    public EvaluationResultsAttachmentStatusDto getEvaluationResultsAttachmentStatus(
+            @Parameter(description = "Evaluation log id", required = true)
+            @RequestParam Long modelId,
+            @Parameter(description = "Attachment type", required = true)
+            @RequestParam EvaluationResultsAttachmentType attachmentType) {
+        log.info("Request to get evaluation results attachment status for evaluation log [{}], type [{}]", modelId,
+                attachmentType);
+        return simpleEvaluationResultsAttachmentUploader.getAttachmentStatus(modelId, attachmentType);
     }
 }

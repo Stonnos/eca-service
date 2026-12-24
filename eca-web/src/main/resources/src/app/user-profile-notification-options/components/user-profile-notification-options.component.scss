@@ -5,9 +5,11 @@
 
 .notification-events-table::ng-deep {
 
+  .ui-table-thead > tr > th {
+    width: 300px;
+  }
+
   .ui-table-tbody > tr > td {
-    &:first-child {
-      font-weight: bold;
-    }
+    width: 300px;
   }
 }

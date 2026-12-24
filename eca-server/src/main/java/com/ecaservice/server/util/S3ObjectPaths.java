@@ -13,7 +13,7 @@ public class S3ObjectPaths {
     /**
      * Classifier model path format
      */
-    public static final String CLASSIFIER_PATH_FORMAT = "classifiers/classifier-%s.model";
+    public static final String CLASSIFIER_PATH_FORMAT = "classifiers/classifier-%s.zip";
 
     /**
      * Experiment model path format

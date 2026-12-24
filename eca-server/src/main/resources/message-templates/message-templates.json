@@ -1,0 +1,86 @@
+[
+  {
+    "code": "CREATE_CONFIGURATION",
+    "templateText": "Создана конфигурация с именем ${classifiersConfiguration.configurationName}"
+  },
+  {
+    "code": "UPDATE_CONFIGURATION",
+    "templateText": "Изменено название конфигурации. Новое название - ${classifiersConfiguration.configurationName}"
+  },
+  {
+    "code": "SET_ACTIVE",
+    "templateText": "Конфигурация сделана активной"
+  },
+  {
+    "code": "DEACTIVATE",
+    "templateText": "Конфигурация перестала быть активной"
+  },
+  {
+    "code": "ADD_CLASSIFIER_OPTIONS",
+    "templateText": "Добавлены настройки классификатора [${classifierOptionsDescription}]. Идентификатор настроек [${classifierOptionsId}]. Список параметров [${classifierInputOptionsDetails}]"
+  },
+  {
+    "code": "REMOVE_CLASSIFIER_OPTIONS",
+    "templateText": "Удалены настройки классификатора [${classifierOptionsDescription}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "NEW_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Поступила новая заявка на эксперимент [${experiment.experimentType.description}]. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "IN_PROGRESS_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Заявка на эксперимент [${experiment.experimentType.description}] поступила в работу. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "FINISHED_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Эксперимент [${experiment.experimentType.description}] успешно завершен. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "ERROR_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Эксперимент [${experiment.experimentType.description}] завершился с ошибкой. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "TIMEOUT_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Таймаут при обработке заявки на эксперимент [${experiment.experimentType.description}]. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "CANCEL_EXPERIMENT_PUSH_MESSAGE",
+    "templateText": "Прервано построение эксперимента [${experiment.experimentType.description}]. Идентификатор заявки ${experiment.requestId}"
+  },
+  {
+    "code": "SET_ACTIVE_CLASSIFIERS_CONFIGURATION_PUSH_MESSAGE",
+    "templateText": "Сделал конфигурацию [${classifiersConfiguration.id}] активной"
+  },
+  {
+    "code": "RENAME_CLASSIFIERS_CONFIGURATION_PUSH_MESSAGE",
+    "templateText": "Изменил название конфигурации [${classifiersConfiguration.id}] на [${classifiersConfiguration.configurationName}]"
+  },
+  {
+    "code": "ADD_CLASSIFIERS_CONFIGURATION_OPTIONS_PUSH_MESSAGE",
+    "templateText": "Добавил настройки классификатора [${classifierOptionsDescription}] в конфигурацию [${classifiersConfiguration.id}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "DELETE_CLASSIFIERS_CONFIGURATION_OPTIONS_PUSH_MESSAGE",
+    "templateText": "Удалил настройки классификатора [${classifierOptionsDescription}] из конфигурации [${classifiersConfiguration.id}]. Идентификатор настроек [${classifierOptionsId}]"
+  },
+  {
+    "code": "NEW_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Поступила новая заявка на построение модели классификатора [${evaluationLog.classifierDescription}]. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "IN_PROGRESS_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Заявка на построение модели классификатора [${evaluationLog.classifierDescription}] поступила в работу. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "FINISHED_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Построение модели классификатора [${evaluationLog.classifierDescription}] успешно завершено. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "ERROR_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Построение модели классификатора [${evaluationLog.classifierDescription}] завершилось с ошибкой. Идентификатор заявки ${evaluationLog.requestId}"
+  },
+  {
+    "code": "TIMEOUT_EVALUATION_PUSH_MESSAGE",
+    "templateText": "Таймаут при построении модели классификатора [${evaluationLog.classifierDescription}]. Идентификатор заявки ${evaluationLog.requestId}"
+  }
+]

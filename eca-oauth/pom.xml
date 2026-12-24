@@ -5,7 +5,7 @@
     <parent>
         <artifactId>eca-service</artifactId>
         <groupId>eca.service</groupId>
-        <version>7.0.4</version>
+        <version>7.0.5</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -109,15 +109,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-cache</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.ben-manes.caffeine</groupId>
-            <artifactId>caffeine</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>eca.service</groupId>
             <artifactId>common-web</artifactId>
             <version>${project.version}</version>
@@ -143,12 +134,6 @@
 
         <dependency>
             <groupId>eca.service</groupId>
-            <artifactId>core-lock</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>eca.service</groupId>
             <artifactId>transactional-outbox</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -162,12 +147,6 @@
         <dependency>
             <groupId>eca.service</groupId>
             <artifactId>eca-oauth-transport</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>eca.service</groupId>
-            <artifactId>user-profile-options-transport</artifactId>
             <version>${project.version}</version>
         </dependency>
 

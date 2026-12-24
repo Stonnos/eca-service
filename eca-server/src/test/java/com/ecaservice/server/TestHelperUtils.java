@@ -125,6 +125,8 @@ import static com.google.common.collect.Lists.newArrayList;
 @UtilityClass
 public class TestHelperUtils {
 
+    public static final String CREDIT_JSON = "data/credit.json";
+
     public static final String DATA_RESOURCE_PATH = "data/iris.xlsx";
 
     public static final String JSON_DATA_RESOURCE_PATH = "data/iris.json";
@@ -1061,7 +1063,6 @@ public class TestHelperUtils {
     public static FilterFieldDto createFilterFieldDto() {
         FilterFieldDto filterField = new FilterFieldDto();
         filterField.setDescription(FILTER_DESCRIPTION);
-        filterField.setFieldOrder(1);
         filterField.setFieldName(FILTER_NAME);
         filterField.setFilterFieldType(FilterFieldType.REFERENCE);
         filterField.setMatchMode(MatchMode.EQUALS);

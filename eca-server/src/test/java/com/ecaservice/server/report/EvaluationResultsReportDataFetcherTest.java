@@ -82,9 +82,9 @@ class EvaluationResultsReportDataFetcherTest extends AbstractJpaTest {
         );
         var evaluationResultsResponse = loadEvaluationResultsResponse();
         when(ersRequestService.getEvaluationResults(anyString())).thenReturn(evaluationResultsResponse);
-        when(evaluationResultsAttachmentService.getAttachment(anyString(),
+        when(evaluationResultsAttachmentService.getAttachmentPayload(anyString(),
                 any(EvaluationResultsAttachmentType.class))).thenReturn(new byte[0]);
-        when(evaluationResultsAttachmentService.getAttachment(anyString(),
+        when(evaluationResultsAttachmentService.getAttachmentPayload(anyString(),
                 any(EvaluationResultsAttachmentType.class))).thenReturn(new byte[0]);
         when(evaluationResultsReportDataProcessor.processReportData(any(EvaluationResultsReportInputData.class)))
                 .thenReturn(new EvaluationResultsReportBean());

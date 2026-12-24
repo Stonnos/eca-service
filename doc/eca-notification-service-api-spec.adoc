@@ -1,0 +1,358 @@
+= ECA NOTIFICATION SERVICE
+:toc:
+:toc-title: Оглавление
+
+== 1. Описание
+
+В данном документе приведено описание API для отправки уведомлений.
+
+== 2. Описание очередей
+
+Ниже приведено описание очередей:
+
+[options="header"]
+|===
+|Название очереди|Описание
+|queue-push-events
+|Название очереди для отправки пуш уведомления
+|queue-email-events
+|Название очереди для отправки email сообщений
+|===
+
+== 3. Описание формата сообщений
+
+=== 3.1. Пример сообщения для уведомления пользователя
+
+[source,json]
+----
+{
+  "pushType": "USER_NOTIFICATION",
+  "requestId": "1d2de514-3a87-4620-9b97-c260e24340de",
+  "correlationId": "98a57ab7-6494-4d9d-b793-c807fdf02692",
+  "messageType": "CLASSIFIER_CONFIGURATION_CHANGE",
+  "messageText": "Добавил настройки классификатора [Логистическая регрессия] в конфигурацию [2536]",
+  "initiator": "admin",
+  "receivers": [
+    "user"
+  ],
+  "additionalProperties": {
+    "classifiersConfigurationId": "250"
+  }
+}
+----
+
+=== 3.2. Описание полей сообщения сообщения для уведомления пользователя
+
+[options="header"]
+|===
+|Название поля/атрибута|Тип|Обязательное|Макс. длина|Описание|Комментарий
+|pushType
+|string
+|+
+|255
+|Тип пуша
+|
+|requestId
+|string
+|+
+|255
+|Уникальный идентификатор события
+|
+|correlationId
+|string
+|+
+|255
+|ID корреляции
+|Можно использовать для связи с бизнес процессом
+|messageType
+|string
+|+
+|255
+|Код сообщения
+|
+|messageText
+|string
+|+
+|-
+|Текст сообщения
+|
+|initiator
+|string
+|+
+|255
+|Инициатор сообщения
+|
+|receivers
+|array<string>
+|+
+|1000
+|Список получателей уведомления
+|
+|additionalProperties
+|map<string,string>
+|-
+|50
+|Дополнительные параметры уведомления
+|
+|===
+
+=== 3.3. Пример сообщения для системного уведомления
+
+[source,json]
+----
+{
+  "pushType": "SYSTEM",
+  "requestId": "1d2de514-3a87-4620-9b97-c260e24340de",
+  "correlationId": "98a57ab7-6494-4d9d-b793-c807fdf02692",
+  "messageType": "EXPERIMENT_STATUS",
+  "messageText": "Поступила новая заявка на эксперимент 1cec4e54-0f46-4d70-ad19-a8f9f1a0e33c",
+  "showMessage": true,
+  "additionalProperties": {
+    "id": "1",
+    "requestId": "1cec4e54-0f46-4d70-ad19-a8f9f1a0e33c",
+    "requestStatus": "NEW"
+  }
+}
+
+----
+
+=== 3.4. Описание полей сообщения сообщения для системного уведомления
+
+[options="header"]
+|===
+|Название поля/атрибута|Тип|Обязательное|Макс. длина|Описание|Комментарий
+|pushType
+|string
+|+
+|255
+|Тип пуша
+|
+|requestId
+|string
+|+
+|255
+|Уникальный идентификатор события
+|
+|correlationId
+|string
+|+
+|255
+|ID корреляции
+|Можно использовать для связи с бизнес процессом
+|messageType
+|string
+|+
+|255
+|Код сообщения
+|
+|messageText
+|string
+|+
+|-
+|Текст сообщения
+|
+|showMessage
+|boolean
+|+
+|
+|Показывать всплывающее окно уведомления в приложении
+|
+|additionalProperties
+|map<string,string>
+|-
+|50
+|Дополнительные параметры уведомления
+|
+|===
+
+=== 3.5. Пример запроса отправки email
+
+[source,json]
+----
+{
+  "requestId": "7c798c0e-251f-41cb-82b0-e8a371718b60",
+  "correlationId": "1cec4e54-0f46-4d70-ad19-a8f9f1a0e33c",
+  "receiver": "test@mail.ru",
+  "templateCode": "NEW_EXPERIMENT",
+  "variables": {
+    "requestId": "1cec4e54-0f46-4d70-ad19-a8f9f1a0e33c",
+    "experimentType": "KNN",
+  },
+  "priority": 1,
+  "user": "admin"
+}
+----
+
+=== 3.6. Описание параметров запроса отправки email
+
+[options="header"]
+|===
+|Название поля/атрибута|Тип|Обязательное|Описание|Комментарий
+|requestId
+|string
+|+
+|Уникальный идентификатор запроса
+|
+|correlationId
+|string
+|+
+|Идентификатор корреляции
+|Может быть использован для сквозного логирования
+|receiver
+|string
+|+
+|Email получателя
+|
+|templateCode
+|string
+|+
+|Код шаблона email сообщения
+|
+|variables
+|map
+|-
+|Параметры шаблона
+|
+|priority
+|integer
+|+
+|Приоритет доставки
+|
+|user
+|string
+|-
+|Логин пользователя
+|
+|===
+
+== 4. Описание доступных параметров шаблонов
+
+[options="header"]
+|===
+|Название параметра|Тип|Regex выражение|Описание
+|revokeChangeEmailRequestUrl
+|string
+|-
+|Ссылка для отмены изменения email
+|confirmationCode
+|string
+|-
+|Код подтверждения
+|password
+|string
+|-
+|Пароль пользователя
+|tfaCode
+|string
+|-
+|Код двухфакторной аутентификации
+|requestId
+|string
+|-
+|Идентификатор заявки
+|resetPasswordUrl
+|string
+|-
+|Ссылка на сброс пароля
+|downloadUrl
+|string
+|-
+|Ссылка на скачивание результатов эксперимента
+|validityMinutes
+|string
+|[0-9]+
+|Время действия ссылки в минутах
+|newEmail
+|string
+|-
+|Новый почтовый адрес
+|userName
+|string
+|-
+|Логин пользователя
+|timeout
+|string
+|[0-9]+
+|Таймаут для эксперимента
+|experimentType
+|string
+|-
+|Тип эксперимента
+|===
+
+== 5. Описание шаблонов email сообщений
+
+[options="header"]
+|===
+|Код шаблона|Описание|Обязательные параметры
+|TIMEOUT_EXPERIMENT
+|Сообщение о таймауте эксперимента
+|experimentType, requestId, timeout
+|FINISHED_EXPERIMENT
+|Сообщение о завершенном эксперименте
+|experimentType, requestId, downloadUrl
+|IN_PROGRESS_EXPERIMENT
+|Сообщение о поступлении эксперимента в работу
+|experimentType, requestId
+|TFA_CODE
+|Сообщение с кодом подтверждения для 2FA
+|tfaCode
+|NEW_EXPERIMENT
+|Сообщение о новом эксперименте
+|experimentType, requestId
+|USER_LOCKED
+|Сообщение о блокировке учетной записи
+|-
+|NEW_USER
+|Сообщение с учетными данными нового пользователя
+|userName, password
+|EMAIL_CHANGED
+|Уведомление на старую почту об успешном изменении Email в личном кабинете Eca - service
+|newEmail
+|CHANGE_PASSWORD
+|Сообщение с подтверждением изменения пароля в личном кабинете Eca - service
+|validityMinutes, confirmationCode
+|ERROR_EXPERIMENT
+|Сообщение о завершении эксперимента с ошибкой
+|experimentType, requestId
+|PASSWORD_CHANGED
+|Сообщение с успешным изменением пароля в личном кабинете Eca - service
+|-
+|PASSWORD_RESET
+|Сообщение с успешным сбросом пароля в личном кабинете Eca - service
+|-
+|USER_UNLOCKED
+|Сообщение о снятии блокировки учетной записи
+|-
+|CANCEL_EXPERIMENT
+|Сообщение о прерывании построения эксперимента
+|experimentType, requestId
+|CHANGE_EMAIL
+|Уведомление на старую почту о запросе изменения Email в личном кабинете Eca - service
+|newEmail, revokeChangeEmailRequestUrl
+|RESET_PASSWORD
+|Сообщение со ссылкой для сброса пароля
+|validityMinutes, resetPasswordUrl
+|CHANGE_EMAIL_CONFIRM_NEW_EMAIL
+|Сообщение с подтверждением изменения Email в личном кабинете Eca - service
+|validityMinutes, confirmationCode
+|EMAIL_CHANGED_NEW_EMAIL_CONFIRMED
+|Сообщение с успешным подтверждением изменения Email в личном кабинете Eca - service
+|-
+|SET_PASSWORD_CONFIRMATION_CODE
+|Сообщение с кодом подтверждения для установки постоянного пароля
+|confirmationCode
+|===
+
+== Справочник кодов ошибок
+
+[options="header"]
+|===
+|№|Код ошибки|Описание
+|1
+|DuplicateRequestId
+|Данные с таким requestId уже существуют в базе
+|2
+|ValidEmailRequest
+|Переданы некорректные параметры запроса
+|===

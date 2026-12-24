@@ -97,6 +97,8 @@ class EvaluationRequestServiceTest extends AbstractJpaTest {
     private InstancesMetaDataService instancesMetaDataService;
     @MockitoBean
     private ObjectStorageService objectStorageService;
+    @MockBean
+    private ClassifierModelObjectSaver classifierModelObjectSaver;
     @Mock
     private InstancesLoaderService instancesLoaderService;
 
@@ -108,8 +110,9 @@ class EvaluationRequestServiceTest extends AbstractJpaTest {
     public void init() {
         evaluationRequestService =
                 new EvaluationRequestService(appProperties, classifiersProperties, executorService, evaluationService,
-                        classifierInitializerService, objectStorageService, instancesLoaderService,
-                        evaluationLogService, classifierOptionsAdapter, evaluationLogRepository);
+                        classifierInitializerService, objectStorageService, classifierModelObjectSaver,
+                        instancesLoaderService, evaluationLogService, classifierOptionsAdapter,
+                        evaluationLogRepository);
         mockLoadInstances();
     }
 

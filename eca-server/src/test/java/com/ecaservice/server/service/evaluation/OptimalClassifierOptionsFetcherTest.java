@@ -50,7 +50,7 @@ import feign.FeignException;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import weka.core.Instances;
 
@@ -85,21 +85,23 @@ class OptimalClassifierOptionsFetcherTest extends AbstractJpaTest {
     private static final ObjectMapper objectMapper = new ObjectMapper();
     private static final String MODEL_DOWNLOAD_URL = "http//:localhost/model";
 
-    @MockitoBean
+    @MockBean
     private ErsClient ersClient;
-    @MockitoBean
+    @MockBean
     private FilterTemplateService filterTemplateService;
-    @MockitoBean
+    @MockBean
     private ErsRequestSender ersRequestSender;
-    @MockitoBean
+    @MockBean
     private EvaluationResultsService evaluationResultsService;
-    @MockitoBean
+    @MockBean
     private ClassifierInitializerService classifierInitializerService;
-    @MockitoBean
+    @MockBean
     private ObjectStorageService objectStorageService;
-    @MockitoBean
+    @MockBean
+    private ClassifierModelObjectSaver classifierModelObjectSaver;
+    @MockBean
     private InstancesMetaDataService instancesMetaDataService;
-    @MockitoBean
+    @MockBean
     private InstancesLoaderService instancesLoaderService;
     @Autowired
     private ClassifierOptionsRequestModelRepository classifierOptionsRequestModelRepository;
