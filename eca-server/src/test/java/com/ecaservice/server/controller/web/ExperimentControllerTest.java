@@ -39,11 +39,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Collections;
 import java.util.List;
@@ -105,7 +105,7 @@ class ExperimentControllerTest extends PageRequestControllerTest {
     private ExperimentResultsReportDataFetcher experimentResultsReportDataFetcher;
     @MockitoBean
     private ExperimentResultsAttachmentUploader experimentResultsAttachmentUploader;
-    @MockBean
+    @MockitoBean
     private ExperimentStatisticsService experimentStatisticsService;
 
     @Autowired

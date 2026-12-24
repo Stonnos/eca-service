@@ -15,8 +15,8 @@ import com.ecaservice.web.dto.model.PageRequestDto;
 import com.ecaservice.web.dto.model.SortFieldRequestDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -48,13 +48,13 @@ class ClassifiersConfigurationHistoryServiceTest extends AbstractJpaTest {
     private ClassifiersConfigurationRepository classifiersConfigurationRepository;
     @Autowired
     private ClassifiersConfigurationHistoryService classifiersConfigurationHistoryService;
-    @MockBean
+    @MockitoBean
     private UserService userService;
-    @MockBean
+    @MockitoBean
     private MessageTemplateProcessor messageTemplateProcessor;
-    @MockBean
+    @MockitoBean
     private ClassifiersFormTemplateProvider classifiersFormTemplateProvider;
-    @MockBean
+    @MockitoBean
     private ClassifierOptionsInfoProcessor classifierOptionsInfoProcessor;
 
     @Override

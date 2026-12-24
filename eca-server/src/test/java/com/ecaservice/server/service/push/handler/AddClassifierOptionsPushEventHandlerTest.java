@@ -11,8 +11,8 @@ import com.ecaservice.server.service.classifiers.ClassifiersFormTemplateProvider
 import com.ecaservice.web.dto.model.FormTemplateDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 
@@ -39,9 +39,9 @@ class AddClassifierOptionsPushEventHandlerTest extends AbstractJpaTest {
     private static final String OPTIONS_NAME = "optionsName";
     private static final String TEMPLATE_TITLE = "title";
 
-    @MockBean
+    @MockitoBean
     private MessageTemplateProcessor messageTemplateProcessor;
-    @MockBean
+    @MockitoBean
     private ClassifiersFormTemplateProvider classifiersFormTemplateProvider;
 
     @Autowired

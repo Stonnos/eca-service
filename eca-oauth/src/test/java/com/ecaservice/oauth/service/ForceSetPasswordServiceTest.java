@@ -15,9 +15,9 @@ import com.ecaservice.oauth.repository.UserEntityRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -45,7 +45,7 @@ class ForceSetPasswordServiceTest extends AbstractJpaTest {
     private static final String TOKEN = "token";
     private static final String CONFIRMATION_CODE = "112456";
 
-    @MockBean
+    @MockitoBean
     private Oauth2RevokeTokenService oauth2RevokeTokenService;
 
     @Autowired

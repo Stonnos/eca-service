@@ -14,10 +14,10 @@ import com.ecaservice.oauth.repository.ChangeEmailRequestRepository;
 import com.ecaservice.oauth.repository.UserEntityRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -43,7 +43,7 @@ class ChangeEmailServiceTest extends AbstractJpaTest {
     private static final String CONFIRMATION_CODE = "code";
     private static final String INVALID_PASSWORD = "invalidPassword";
 
-    @MockBean
+    @MockitoBean
     private Oauth2RevokeTokenService oauth2RevokeTokenService;
 
     @Autowired

@@ -97,7 +97,7 @@ class EvaluationRequestServiceTest extends AbstractJpaTest {
     private InstancesMetaDataService instancesMetaDataService;
     @MockitoBean
     private ObjectStorageService objectStorageService;
-    @MockBean
+    @MockitoBean
     private ClassifierModelObjectSaver classifierModelObjectSaver;
     @Mock
     private InstancesLoaderService instancesLoaderService;

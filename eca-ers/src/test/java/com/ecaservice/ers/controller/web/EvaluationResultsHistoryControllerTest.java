@@ -14,9 +14,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -46,16 +46,16 @@ class EvaluationResultsHistoryControllerTest extends AbstractControllerTest {
     private static final String INSTANCES_LIST_URL = BASE_URL + "/instances/list";
     private static final String DOWNLOAD_REPORT_URL = BASE_URL + "/report/download";
 
-    @MockBean
+    @MockitoBean
     private FilterTemplateService filterTemplateService;
 
-    @MockBean
+    @MockitoBean
     private EvaluationResultsHistoryService evaluationResultsHistoryService;
 
-    @MockBean
+    @MockitoBean
     private InstancesService instancesService;
 
-    @MockBean
+    @MockitoBean
     private EvaluationResultsHistoryReportDataFetcher evaluationResultsHistoryReportDataFetcher;
 
     @Autowired

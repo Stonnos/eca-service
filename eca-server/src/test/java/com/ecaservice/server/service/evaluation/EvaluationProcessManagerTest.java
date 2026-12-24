@@ -69,7 +69,7 @@ class EvaluationProcessManagerTest extends AbstractEvaluationProcessManagerTest<
 
     @MockitoBean
     private FormTemplateProvider formTemplateProvider;
-    @MockBean
+    @MockitoBean
     private ClassifierModelObjectSaver classifierModelObjectSaver;
 
     @Autowired
