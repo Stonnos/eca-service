@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @Slf4j
 @SpringBootTest
-@EnabledIfSystemProperty(named = "runLoadTest", matches = "true")
+@EnabledIfSystemProperty(named = "runAutoTest", matches = "true")
 class EvaluationAutoTest {
 
     private static final int MAX_WAIT_MINUTES = Integer.parseInt(System.getProperty("maxWaitMinutes", "15"));
