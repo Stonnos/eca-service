@@ -62,3 +62,12 @@ java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.math
          
 3. Страница с документацией swagger находится по адресу http://[host]:[port]/eca-auto-tests/swagger-ui.html, где host и port
 соответственно адрес машины и порт на котором развернуто приложение.
+
+### Запуск MQ-теста через JUnit (`EvaluationAutoTest`)
+
+Для ручного запуска прогона и автоматической генерации итогового `.xlsx` отчета используется тест `src/test/java/com/ecaservice/auto/test/EvaluationAutoTest.java`.
+
+* **Быстрый запуск**
+  ```bash
+  mvn -pl eca-auto-tests test -D runLoadTest=true -D test=EvaluationAutoTest
+  ```

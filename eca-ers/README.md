@@ -34,9 +34,7 @@ Evaluation results service
     * ers.maxPagesNum - максимальное число чтраниц доступное для просмотра при постраничной обработке данных
     * ers.evaluationResultsSortFields - дефолтные параметры сортировки результатов классификации для нахождения оптимальных настроек классификаторов
     * ers.webExternalBaseUrl - внешний url веб приложения
-4) logging.mode - режим логирования
-   * text - текстовый формат
-   * json - логи в формате json
+4) spring.profiles.active=logging-json — включение логирования в формате JSON (по умолчанию, без этого профиля, используется текстовый формат).
 5) audit.enabled - вкл./выкл. отправки событий аудита
 6) redelivery.enabled - вкл./выкл. библиотеки redelivery
 

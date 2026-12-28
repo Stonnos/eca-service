@@ -30,7 +30,7 @@ import com.google.common.collect.Sets;
 import org.apache.commons.io.FilenameUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -81,11 +81,11 @@ class UserServiceTest extends AbstractJpaTest {
     private RoleRepository roleRepository;
     @Autowired
     private UserPhotoRepository userPhotoRepository;
+
+    @MockitoBean
+    private Oauth2RevokeTokenService oauth2RevokeTokenService;
     @Autowired
     private FilterTemplateService filterTemplateService;
-
-    @MockBean
-    private Oauth2RevokeTokenService oauth2RevokeTokenService;
 
     private UserService userService;
 

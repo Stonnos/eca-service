@@ -1,6 +1,14 @@
 spring:
   application:
     name: eca-auto-tests
+  autoconfigure:
+    # Disable web security auto-configurations since this service has no incoming authentication,
+    # while keeping OAuth2 client beans (OAuth2AuthorizedClientManager) active for outgoing Feign calls.
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientWebSecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
   ## Auto tests datasource properties
   jpa:
     properties:
@@ -41,8 +49,8 @@ spring:
       client:
         registration:
           api-client:
-            client-id: external-api
-            client-secret: external_api_secret
+            client-id: eca_service_tech
+            client-secret: 02#eca_service_tech6
             scope: data-loader-api, internal-api
             authorization-grant-type: client_credentials
             provider: api-client
@@ -52,7 +60,6 @@ spring:
 
 ## Swagger properties
 open-api:
-  basePath: /
   title: Auto tests execution module
   description: API provides operations for auto tests execution
   author: Roman Batygin
@@ -60,6 +67,8 @@ open-api:
   projectVersion: @project.version@
 
 springdoc:
+  api-docs:
+    version: OPENAPI_3_0
   swagger-ui:
     disable-swagger-default-url: true
 

@@ -1,7 +1,6 @@
 package com.ecaservice.server.service.experiment;
 
 import com.ecaservice.base.model.ExperimentType;
-import com.ecaservice.common.web.exception.EntityNotFoundException;
 import com.ecaservice.server.TestHelperUtils;
 import com.ecaservice.server.bpm.model.ExperimentRequestModel;
 import com.ecaservice.server.dto.CreateExperimentRequestDto;
@@ -21,14 +20,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.UUID;
 
 import static com.ecaservice.common.web.util.LogHelper.TX_ID;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
@@ -51,10 +49,10 @@ class ExperimentRequestWebApiServiceTest extends AbstractJpaTest {
     @Autowired
     private InstancesInfoRepository instancesInfoRepository;
 
-    @MockBean
+    @MockitoBean
     private UserService userService;
 
-    @MockBean
+    @MockitoBean
     private ExperimentProcessManager experimentProcessManager;
 
     @Autowired

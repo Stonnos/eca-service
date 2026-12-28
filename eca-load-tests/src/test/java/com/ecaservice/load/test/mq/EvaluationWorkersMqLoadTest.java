@@ -90,7 +90,9 @@ class EvaluationWorkersMqLoadTest {
         }
         log.info("Evaluation MQ load test [{}] finished with status [{}]. Report saved to: {}",
                 testUuid, finishedEntity.getExecutionStatus(), reportPath.toAbsolutePath());
-        assertThat(finishedEntity.getExecutionStatus()).isEqualTo(ExecutionStatus.FINISHED);
+        assertThat(finishedEntity.getExecutionStatus())
+                .as("Unexpected job execution status. Response: %s", finishedEntity.getExecutionStatus())
+                .isEqualTo(ExecutionStatus.FINISHED);
     }
 }
 

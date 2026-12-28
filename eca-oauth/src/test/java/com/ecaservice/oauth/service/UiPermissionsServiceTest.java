@@ -6,11 +6,11 @@ import com.ecaservice.web.dto.model.UiPermissionsDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.List;
@@ -42,9 +42,8 @@ class UiPermissionsServiceTest {
     private static final String SETTINGS_LABEL = "Настройки";
     private static final String CLASSIFIERS_CONFIG_LABEL = "Конфигурации классификаторов";
 
-    @MockBean
+    @MockitoBean
     private SecurityContextProvider securityContextProvider;
-
 
     @Autowired
     private UiPermissionsService uiPermissionsService;

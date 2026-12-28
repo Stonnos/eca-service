@@ -78,9 +78,19 @@
    3. Публикация сообщения в очередь RabbitMQ (`TestWorkerService`).
    4. Асинхронный прием ответа в `RabbitMessageListener` из очереди `${queue.replyToQueue}`, сопоставление по `correlationId`, проверка таймаутов (`EXCEEDED`) и фиксация итогового статуса (`COMPLETED` / `ERROR`) и времени завершения в БД для последующей выгрузки отчетов в Excel (`jxls`).
 
+### Веб-интерфейс управления (Thymeleaf + HTMX)
+
+В модуль встроена автономная панель управления (`LoadTestUiController`, шаблон `src/main/resources/templates/load-tests.html` на базе локальных WebJars `Pico.css` и `HTMX`), доступная при запущенном сервисе `eca-load-tests`:
+
+* **URL панели:** `http://localhost:8088/ui/load-tests`
+* **Возможности:**
+    * Выбор режима выполнения (`REQUESTS_LIMIT` / `DURATION`), метода оценки (`EvaluationMethod`), числа потоков, количества запросов/длительности и параметров кросс-валидации (`numFolds`, `numTests`, `seed`).
+    * Фоновый мониторинг прогресса прогона (обновление карточки статуса и прогресс-бара каждые 3 секунды без перезагрузки страницы).
+    * Таблица истории последних запусков с метриками (`Passed / Failed / Errors`, `TPS`, общее время) и скачиванием итоговых отчетов `.xlsx`.
+
 ### Запуск MQ-теста через JUnit (`EvaluationWorkersMqLoadTest`)
 
-Для ручного запуска прогона и автоматической генерации итогового `.xlsx` отчета используется тест `src/test/java/com/ecaservice/load/mq/EvaluationWorkersMqLoadTest.java` (помечен `@Disabled`, чтобы не запускаться при обычной сборке `mvn test`).
+Для ручного запуска прогона и автоматической генерации итогового `.xlsx` отчета используется тест `src/test/java/com/ecaservice/load/mq/EvaluationWorkersMqLoadTest.java`.
 
 * **Быстрый запуск (по умолчанию: `REQUESTS_LIMIT`, 10 потоков, 5000 запросов):**
   ```bash

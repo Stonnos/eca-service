@@ -2,15 +2,15 @@ package com.ecaservice.classifier.options.model;
 
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import java.util.List;
 
 import static com.ecaservice.classifier.options.model.Constraints.MAX_INDIVIDUAL_CLASSIFIERS;
@@ -56,7 +56,8 @@ public class StackingOptions extends ClassifierOptions implements RandomizeOptio
     @Valid
     @NotEmpty
     @Size(min = VALUE_1, max = MAX_INDIVIDUAL_CLASSIFIERS)
-    @ArraySchema(schema = @Schema(description = "Individual classifiers options"))
+    @ArraySchema(schema = @Schema(description = "Individual classifiers options",
+            ref = "#/components/schemas/ClassifierOptions"))
     private List<@NotNull ClassifierOptions> classifierOptions;
 
     /**
@@ -64,6 +65,6 @@ public class StackingOptions extends ClassifierOptions implements RandomizeOptio
      */
     @Valid
     @NotNull
-    @Schema(description = "Meta classifier options")
+    @Schema(description = "Meta classifier options", ref = "#/components/schemas/ClassifierOptions")
     private ClassifierOptions metaClassifierOptions;
 }

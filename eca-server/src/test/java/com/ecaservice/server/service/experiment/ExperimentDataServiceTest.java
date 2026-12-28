@@ -31,9 +31,9 @@ import com.ecaservice.web.dto.model.SortFieldRequestDto;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -73,9 +73,9 @@ class ExperimentDataServiceTest extends AbstractJpaTest {
     private ExperimentStepRepository experimentStepRepository;
     @Autowired
     private ExperimentProgressRepository experimentProgressRepository;
-    @MockBean
+    @MockitoBean
     private ObjectStorageService objectStorageService;
-    @MockBean
+    @MockitoBean
     private ExperimentStepProcessor experimentStepProcessor;
 
     @Autowired

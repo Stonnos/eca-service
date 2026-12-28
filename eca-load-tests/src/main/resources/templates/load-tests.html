@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECA Load Tests — Панель управления</title>
+    <link rel="stylesheet" href="/webjars/picocss__pico/2.0.6/css/pico.min.css">
+    <script src="/webjars/htmx.org/2.0.4/dist/htmx.min.js"></script>
+    <style>
+        body {
+            max-width: 1350px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            margin-bottom: 0.35rem;
+        }
+
+        .page-header p {
+            color: var(--pico-muted-color);
+            margin-bottom: 0;
+        }
+
+        .grid {
+            align-items: end;
+        }
+
+        .badge {
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-NEW, .status-IN_PROGRESS {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-FINISHED {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-ERROR {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .stat-box {
+            padding: 0.75rem;
+            border: 1px solid var(--pico-muted-border-color);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-box small {
+            display: block;
+            color: var(--pico-muted-color);
+        }
+
+        .stat-box strong {
+            font-size: 1.25rem;
+        }
+
+        .error-box {
+            padding: 0.75rem 1rem;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .history-table {
+            width: 100%;
+            font-size: 0.85rem;
+            table-layout: auto;
+            margin-bottom: 0;
+        }
+
+        .history-table th, .history-table td {
+            padding: 0.5rem 0.55rem;
+            vertical-align: middle;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .col-method {
+            max-width: 240px;
+            white-space: normal;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+<header class="page-header">
+    <h2>Нагрузочное тестирование ML-воркеров (RabbitMQ)</h2>
+    <p>Запуск асинхронных прогонов оценки классификаторов и выгрузка Excel-отчетов</p>
+</header>
+
+<main>
+    <article>
+        <header><strong>Новый прогон</strong></header>
+        <form hx-post="/ui/load-tests/start"
+              hx-target="#status-container"
+              hx-swap="innerHTML">
+
+            <div class="grid">
+                <label>
+                    Режим выполнения
+                    <select name="executionMode" required>
+                        <option th:each="mode : ${modes}"
+                                th:value="${mode}"
+                                th:text="${mode.name() == 'REQUESTS_LIMIT' ? 'Ограничение по количеству запросов' : (mode.name() == 'DURATION' ? 'Ограничение по времени' : mode.name())}"
+                                th:selected="${mode == request.executionMode}">
+                        </option>
+                    </select>
+                </label>
+
+                <label>
+                    Метод оценки точности
+                    <select name="evaluationMethod" required>
+                        <option th:each="method : ${evaluationMethods}"
+                                th:value="${method}"
+                                th:text="${method.description}"
+                                th:selected="${method == request.evaluationMethod}">
+                        </option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="grid">
+                <label>
+                    Количество потоков (Threads)
+                    <input type="number" name="numThreads" th:value="${request.numThreads}" min="1" max="24" required>
+                </label>
+
+                <label>
+                    Количество запросов
+                    <input type="number" name="numRequests" th:value="${request.numRequests}" min="1" max="25000">
+                </label>
+
+                <label>
+                    Длительность (сек)
+                    <input type="number" name="durationSeconds" th:value="${request.durationSeconds}" min="1">
+                </label>
+            </div>
+
+            <details>
+                <summary>Дополнительные параметры (кросс-валидация и Seed)</summary>
+                <div class="grid">
+                    <label>
+                        Число блоков (Num Folds)
+                        <input type="number" name="numFolds" th:value="${request.numFolds}" min="2" max="10">
+                    </label>
+
+                    <label>
+                        Число повторов (Num Tests)
+                        <input type="number" name="numTests" th:value="${request.numTests}" min="1" max="10">
+                    </label>
+
+                    <label>
+                        Seed генератора
+                        <input type="number" name="seed" th:value="${request.seed}">
+                    </label>
+                </div>
+            </details>
+
+            <button type="submit">Запустить тест</button>
+        </form>
+    </article>
+
+    <div id="status-container"></div>
+    <article>
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>История последних запусков</strong>
+            <button type="button"
+                    class="outline secondary"
+                    style="padding: 0.25rem 0.7rem; font-size: 0.85rem; margin: 0;"
+                    hx-get="/ui/load-tests/history"
+                    hx-target="#history-container"
+                    hx-swap="innerHTML">
+                Обновить
+            </button>
+        </header>
+
+        <div id="history-container"
+             hx-get="/ui/load-tests/history"
+             hx-trigger="refreshHistory from:body"
+             hx-swap="innerHTML">
+
+            <div th:fragment="historyTable">
+                <p th:if="${#lists.isEmpty(history)}" style="color: var(--pico-muted-color); margin: 0;">
+                    История запусков пока пуста.
+                </p>
+
+                <table th:if="${!#lists.isEmpty(history)}" class="history-table striped">
+                    <thead>
+                    <tr>
+                        <th class="nowrap">Создан</th>
+                        <th class="nowrap">Статус</th>
+                        <th class="nowrap">Метод оценки точности</th>
+                        <th class="nowrap">Потоки</th>
+                        <th class="nowrap">Задачи (Успешно / Неуспешно / Ошибка)</th>
+                        <th class="nowrap">TPS</th>
+                        <th class="nowrap">Время</th>
+                        <th class="nowrap">Отчет</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${history}">
+                        <td class="nowrap"
+                            th:text="${item.created != null ? #temporals.format(item.created, 'dd.MM.yyyy HH:mm:ss') : '—'}">
+                            26.12.2026 00:15:00
+                        </td>
+                        <td class="nowrap">
+                                <span class="badge"
+                                      th:if="${item.executionStatus != null}"
+                                      th:classappend="'status-' + ${item.executionStatus.name()}"
+                                      th:text="${item.executionStatus.description}">Завершен</span>
+                        </td>
+                        <td class="col-method"
+                            th:text="${item.evaluationMethod != null ? item.evaluationMethod.description : '—'}">
+                            Использование обучающего множества
+                        </td>
+                        <td class="nowrap" th:text="${item.numThreads}">4</td>
+                        <td class="nowrap">
+                            <span style="color: #198754; font-weight: 600;" th:text="${item.passedCount ?: 0}">0</span>
+                            /
+                            <span style="color: #fd7e14;" th:text="${item.failedCount ?: 0}">0</span> /
+                            <span style="color: #dc3545;" th:text="${item.errorCount ?: 0}">0</span>
+                        </td>
+                        <td class="nowrap">
+                            <strong th:text="${item.tps != null ? #numbers.formatDecimal(item.tps, 1, 2) : '—'}">—</strong>
+                        </td>
+                        <td class="nowrap" th:text="${item.totalTime ?: '—'}">00:00:12</td>
+                        <td class="nowrap">
+                            <a th:if="${item.executionStatus != null && (item.executionStatus.name() == 'FINISHED' || item.executionStatus.name() == 'ERROR')}"
+                               th:href="@{/load-tests/report/{uuid}(uuid=${item.testUuid})}">
+                                Скачать
+                            </a>
+                            <span th:if="${item.executionStatus == null || (item.executionStatus.name() != 'FINISHED' && item.executionStatus.name() != 'ERROR')}"
+                                  style="color: var(--pico-muted-color);">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </article>
+</main>
+<div th:fragment="statusCard">
+    <div th:if="${validationError != null}" class="error-box">
+        <strong>Ошибка валидации:</strong> <span th:text="${validationError}"></span>
+    </div>
+
+    <div th:if="${test != null}"
+         th:hx-get="@{/ui/load-tests/status/{uuid}(uuid=${test.testUuid})}"
+         th:hx-trigger="${isFinished ? 'none' : 'every 3s'}"
+         hx-swap="outerHTML">
+
+        <article>
+            <header style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Тест: <code th:text="${test.testUuid}">uuid</code></span>
+                <span class="badge"
+                      th:if="${test.executionStatus != null}"
+                      th:classappend="'status-' + ${test.executionStatus.name()}"
+                      th:text="${test.executionStatus.description}">Выполняется</span>
+            </header>
+
+            <div th:if="${targetTotal > 0}">
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.25rem;">
+                    <span>Прогресс обработки задач:</span>
+                    <span><strong th:text="${completedCount}">0</strong> из <strong th:text="${targetTotal}">50</strong></span>
+                </div>
+                <progress th:value="${completedCount}" th:max="${targetTotal}"></progress>
+            </div>
+            <progress th:if="${targetTotal == 0 && !isFinished}"></progress>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <small>Успешно</small>
+                    <strong style="color: #198754;" th:text="${test.passedCount ?: 0}">0</strong>
+                </div>
+                <div class="stat-box">
+                    <small>Неуспешно</small>
+                    <strong style="color: #fd7e14;" th:text="${test.failedCount ?: 0}">0</strong>
+                </div>
+                <div class="stat-box">
+                    <small>Ошибка</small>
+                    <strong style="color: #dc3545;" th:text="${test.errorCount ?: 0}">0</strong>
+                </div>
+                <div class="stat-box">
+                    <small>TPS</small>
+                    <strong th:text="${test.tps != null ? #numbers.formatDecimal(test.tps, 1, 2) : '—'}">—</strong>
+                </div>
+            </div>
+
+            <ul>
+                <li>
+                    <strong>Метод оценки точности:</strong>
+                    <span th:text="${test.evaluationMethod != null ? test.evaluationMethod.description : '—'}">Использование обучающего множества</span>
+                </li>
+                <li><strong>Потоков:</strong> <span th:text="${test.numThreads}">4</span></li>
+                <li th:if="${test.totalTime != null}"><strong>Общее время:</strong> <span th:text="${test.totalTime}">00:00:12</span>
+                </li>
+                <li th:if="${test.details != null && !test.details.isEmpty()}" style="color: #dc3545;">
+                    <strong>Детали:</strong> <span th:text="${test.details}">Error details</span>
+                </li>
+            </ul>
+
+            <footer th:if="${isFinished}">
+                <a role="button"
+                   class="contrast"
+                   th:href="@{/load-tests/report/{uuid}(uuid=${test.testUuid})}">
+                    Скачать отчет
+                </a>
+            </footer>
+        </article>
+    </div>
+</div>
+
+</body>
+</html>
