@@ -90,7 +90,7 @@
 
 ### Запуск MQ-теста через JUnit (`EvaluationWorkersMqLoadTest`)
 
-Для ручного запуска прогона и автоматической генерации итогового `.xlsx` отчета используется тест `src/test/java/com/ecaservice/load/mq/EvaluationWorkersMqLoadTest.java` (помечен `@Disabled`, чтобы не запускаться при обычной сборке `mvn test`).
+Для ручного запуска прогона и автоматической генерации итогового `.xlsx` отчета используется тест `src/test/java/com/ecaservice/load/mq/EvaluationWorkersMqLoadTest.java`.
 
 * **Быстрый запуск (по умолчанию: `REQUESTS_LIMIT`, 10 потоков, 5000 запросов):**
   ```bash

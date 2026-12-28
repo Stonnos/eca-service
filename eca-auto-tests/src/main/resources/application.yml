@@ -49,8 +49,8 @@ spring:
       client:
         registration:
           api-client:
-            client-id: external-api
-            client-secret: external_api_secret
+            client-id: eca_service_tech
+            client-secret: 02#eca_service_tech6
             scope: data-loader-api, internal-api
             authorization-grant-type: client_credentials
             provider: api-client
