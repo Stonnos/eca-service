@@ -14,10 +14,10 @@ import com.ecaservice.server.service.EvaluationResultsAttachmentService;
 import com.ecaservice.web.dto.model.EvaluationResultsAttachmentStatusDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 
@@ -40,7 +40,7 @@ class SimpleEvaluationResultsAttachmentUploaderTest extends AbstractJpaTest {
     private static final byte[] FILE_CONTENT = "sample-image-bytes".getBytes();
     private static final Long NON_EXISTENT_MODEL_ID = -1L;
 
-    @MockBean
+    @MockitoBean
     private MinioStorageService minioStorageService;
 
     @Autowired

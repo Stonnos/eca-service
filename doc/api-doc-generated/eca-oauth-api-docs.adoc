@@ -19,7 +19,9 @@ API provides operations with users for ECA web application
 |*oauth2*
 |Oauth2 authentication
 
+*Client credentials location:* __header__
 
+*Bearer format:* __Authorization: Bearer <access token>__
 a|
 
 *Flow*
@@ -3757,6 +3759,7 @@ __string__
 |User email
 a|
 __string__
+__(email)__
 
 
 *Min. length*: 1
@@ -4515,6 +4518,7 @@ __boolean__
 |New user email
 a|
 __string__
+__(email)__
 
 
 *Min. length*: 1

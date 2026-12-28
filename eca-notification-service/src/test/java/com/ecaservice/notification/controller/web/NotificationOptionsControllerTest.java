@@ -7,9 +7,9 @@ import com.ecaservice.oauth2.test.controller.AbstractControllerTest;
 import com.ecaservice.web.dto.model.UserProfileNotificationOptionsDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static com.ecaservice.notification.TestHelperUtils.createUpdateUserNotificationOptionsDto;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,7 +30,7 @@ class NotificationOptionsControllerTest extends AbstractControllerTest {
 
     private static final String BASE_URL = "/notification/options";
 
-    @MockBean
+    @MockitoBean
     private NotificationOptionsService notificationOptionsService;
 
     @Test

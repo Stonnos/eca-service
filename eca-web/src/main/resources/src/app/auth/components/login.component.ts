@@ -99,6 +99,7 @@ export class LoginComponent implements BaseForm, OnInit, OnDestroy {
   public setLoginStep(event): void {
     this.forceSetPasswordRequiredStep = false;
     this.tfaCodeVerificationStep = false;
+    this.userModel = new UserModel();
     this.loginStep = true;
   }
 

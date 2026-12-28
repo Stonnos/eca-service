@@ -2,6 +2,7 @@ package com.ecaservice.classifier.options.model;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
 
